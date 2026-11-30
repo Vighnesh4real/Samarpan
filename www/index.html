@@ -634,12 +634,6 @@ function orbStart(){cancelAnimationFrame(orbRaf);const cv=$('#orb');if(!cv)retur
       g.addColorStop(.6,'rgba('+rgb+','+(al*.2)+')');
       g.addColorStop(1,'rgba('+rgb+',0)');
       ctx.fillStyle=g;ctx.fillRect(x-r,bandY-bandH*.8,r*2,bandH*1.6);
-      /* neon ring arc for each band */
-      ctx.lineWidth=2.2;ctx.strokeStyle='rgba('+rgb+','+(al*.9)+')';
-      ctx.beginPath();
-      const ringR=r*.75-Math.abs(i-3)*r*.06;
-      ctx.arc(x,bandY,ringR,Math.PI*.7,Math.PI*2.3);
-      ctx.stroke();
     }
     /* bright white-hot centre core */
     const core=ctx.createRadialGradient(c,cy,0,c,cy,r*.28);
