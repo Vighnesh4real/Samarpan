@@ -598,44 +598,68 @@ let orbRaf=0,orbRot=0;
 /* Samarpan orb: a translucent glass sphere lit from inside by the seven chakras, crown (violet) at the top to root (red) at the bottom. */
 function orbStart(){cancelAnimationFrame(orbRaf);const cv=$('#orb');if(!cv)return;const ctx=cv.getContext('2d'),W=cv.width;if(!ctx||!ctx.createRadialGradient)return;
   let last=performance.now(),rate=.05,amp=0;const c=W/2,R=W*.34;
-  /* vivid neon chakra colours matching concept board */
-  const ORB_C=['#a855f7','#818cf8','#38bdf8','#4ade80','#facc15','#fb923c','#ef4444'];
-  const toRGB=h=>[1,3,5].map(j=>parseInt(h.slice(j,j+2),16)).join(',');
+  /* chakra colours */
+  const ORB_C=['#a855f7','#6366f1','#3b82f6','#34d058','#facc15','#fb923c','#ef4444'];
+  const toRGBA=(h,a)=>{const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return'rgba('+r+','+g+','+b+','+a+')'};
+  /* 7 blobs, each with its own orbit path */
+  const blobs=ORB_C.map((col,i)=>({col,
+    phase:i/7*Math.PI*2,
+    speed:.15+i*.03,           /* each blob drifts at its own speed */
+    rx:.28+.14*Math.sin(i*1.3),/* ellipse radii vary per blob */
+    ry:.22+.12*Math.cos(i*1.7),
+    size:.38+.08*Math.sin(i*2.1) /* blob radius as fraction of R */
+  }));
   const f=now=>{if(!document.body.contains(cv))return;const dt=Math.min(.05,(now-last)/1000);last=now;const run=TM.run;
     rate+=((run?.34:.05)-rate)*Math.min(1,dt*1.2);amp+=((run?1:.35)-amp)*Math.min(1,dt*1.2);orbRot+=rate*dt;const tt=now/1000;
     const bob=Math.sin(tt*2*Math.PI/4.8)*5,cy=c-6+bob,breath=1+.02*Math.sin(tt*2*Math.PI/5.5)*(.5+amp),r=R*breath;
     ctx.clearRect(0,0,W,W);
-    /* subtle ground reflection */
-    {const sg=ctx.createRadialGradient(c,c+W*.38,0,c,c+W*.38,W*.18);sg.addColorStop(0,'rgba(255,255,255,.06)');sg.addColorStop(1,'rgba(255,255,255,0)');ctx.save();ctx.scale(1,.26);ctx.fillStyle=sg;ctx.fillRect(0,(c+W*.38)/.26-W*.3,W,W*.6);ctx.restore()}
-    /* orbiting chakra dots */
-    for(let i=0;i<28;i++){const a=orbRot*1.6+i/28*Math.PI*2,k=.5+.5*Math.sin(tt*2*Math.PI/6+i*.9),rr=r*(1.22+.1*k*amp),x=c+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.32,col=ORB_C[i%7];
-      ctx.globalAlpha=(.22+.35*k)*(.3+.7*amp)*(Math.sin(a)>0?1:.5);ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,1.5+1*k,0,7);ctx.fill()}
-    ctx.globalAlpha=1;
-    /* outer halo – warm purple/pink */
-    {const hg=ctx.createRadialGradient(c,cy,r*.6,c,cy,r*1.35);hg.addColorStop(0,'rgba(180,100,255,.22)');hg.addColorStop(.5,'rgba(255,80,180,.08)');hg.addColorStop(1,'rgba(180,100,255,0)');ctx.fillStyle=hg;ctx.fillRect(0,0,W,W)}
+    /* soft outer glow */
+    {const hg=ctx.createRadialGradient(c,cy,r*.7,c,cy,r*1.5);hg.addColorStop(0,'rgba(180,120,255,.18)');hg.addColorStop(.5,'rgba(255,100,200,.06)');hg.addColorStop(1,'rgba(180,120,255,0)');ctx.fillStyle=hg;ctx.fillRect(0,0,W,W)}
     /* clip to sphere */
     ctx.save();ctx.beginPath();ctx.arc(c,cy,r,0,7);ctx.clip();
-    /* dark glass body */
-    const body=ctx.createRadialGradient(c-r*.2,cy-r*.25,r*.08,c,cy,r);body.addColorStop(0,'rgba(255,255,255,.12)');body.addColorStop(.5,'rgba(40,20,60,.25)');body.addColorStop(1,'rgba(0,0,0,.35)');ctx.fillStyle=body;ctx.fillRect(0,0,W,W);
-    /* smooth chakra gradient – no bars, just blended colour */
+    /* dark base fill */
+    {const bg=ctx.createRadialGradient(c,cy,0,c,cy,r);bg.addColorStop(0,'rgba(30,10,50,.9)');bg.addColorStop(1,'rgba(10,5,20,.95)');ctx.fillStyle=bg;ctx.fillRect(0,0,W,W)}
+    /* flowing colour blobs – lava-lamp style */
     ctx.globalCompositeOperation='lighter';
-    const cg=ctx.createLinearGradient(c,cy-r,c,cy+r);
-    for(let i=0;i<7;i++){const rgb=toRGB(ORB_C[i]),wave=.5+.5*Math.sin(tt*2*Math.PI/5-(6-i)*(run?.9:.4)),al=.6+.2*wave*(.5+.5*amp);
-      cg.addColorStop(i/6,'rgba('+rgb+','+al+')');}
-    ctx.fillStyle=cg;ctx.fillRect(c-r,cy-r,r*2,r*2);
-    /* bright white-hot centre core */
-    const core=ctx.createRadialGradient(c,cy,0,c,cy,r*.28);
-    core.addColorStop(0,'rgba(255,255,255,.45)');core.addColorStop(.4,'rgba(255,240,220,.15)');core.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.fillStyle=core;ctx.fillRect(c-r*.3,cy-r*.3,r*.6,r*.6);
+    for(let i=0;i<blobs.length;i++){const b=blobs[i];
+      const spd=b.speed*(run?2.5:1)*(.7+.3*amp);
+      const angle=b.phase+tt*spd;
+      const bx=c+Math.cos(angle)*r*b.rx+Math.sin(tt*(.3+i*.07))*r*.12;
+      const by=cy+Math.sin(angle)*r*b.ry+Math.cos(tt*(.25+i*.05))*r*.1;
+      const blobR=r*b.size*(.85+.15*Math.sin(tt*(.8+i*.2)));
+      const pulse=.55+.2*Math.sin(tt*(.6+i*.15))+.15*amp;
+      const g=ctx.createRadialGradient(bx,by,0,bx,by,blobR);
+      g.addColorStop(0,toRGBA(b.col,pulse*.7));
+      g.addColorStop(.4,toRGBA(b.col,pulse*.4));
+      g.addColorStop(.7,toRGBA(b.col,pulse*.12));
+      g.addColorStop(1,toRGBA(b.col,0));
+      ctx.fillStyle=g;ctx.fillRect(0,0,W,W)}
+    /* secondary smaller blobs for extra depth */
+    for(let i=0;i<7;i++){const b=blobs[i];
+      const angle2=b.phase*1.6+tt*b.speed*1.8*(run?2:1);
+      const bx2=c+Math.cos(angle2)*r*.35+Math.sin(tt*.4+i)*r*.15;
+      const by2=cy+Math.sin(angle2)*r*.3+Math.cos(tt*.35+i)*r*.12;
+      const blobR2=r*.22*(.8+.2*Math.sin(tt+i*1.5));
+      const g2=ctx.createRadialGradient(bx2,by2,0,bx2,by2,blobR2);
+      const al2=.3+.1*Math.sin(tt*.7+i*2);
+      g2.addColorStop(0,toRGBA(b.col,al2));
+      g2.addColorStop(.5,toRGBA(b.col,al2*.4));
+      g2.addColorStop(1,toRGBA(b.col,0));
+      ctx.fillStyle=g2;ctx.fillRect(0,0,W,W)}
     ctx.globalCompositeOperation='source-over';
-    /* glass highlight gradient */
-    const hl=ctx.createLinearGradient(0,cy-r,0,cy+r);hl.addColorStop(0,'rgba(255,255,255,.18)');hl.addColorStop(.4,'rgba(255,255,255,0)');hl.addColorStop(1,'rgba(0,0,0,.08)');ctx.fillStyle=hl;ctx.fillRect(0,0,W,W);
+    /* glass depth — dark edges, lighter centre */
+    {const depth=ctx.createRadialGradient(c-r*.15,cy-r*.15,r*.1,c,cy,r);
+      depth.addColorStop(0,'rgba(255,255,255,.08)');depth.addColorStop(.5,'rgba(0,0,0,0)');depth.addColorStop(1,'rgba(0,0,0,.3)');ctx.fillStyle=depth;ctx.fillRect(0,0,W,W)}
+    /* top highlight gradient — glass refraction */
+    {const hl=ctx.createLinearGradient(c-r,cy-r,c+r*.3,cy+r);hl.addColorStop(0,'rgba(255,255,255,.22)');hl.addColorStop(.35,'rgba(255,255,255,.04)');hl.addColorStop(.6,'rgba(0,0,0,0)');hl.addColorStop(1,'rgba(0,0,0,.06)');ctx.fillStyle=hl;ctx.fillRect(0,0,W,W)}
+    /* bright specular highlight — top-left */
+    {const sp=ctx.createRadialGradient(c-r*.32,cy-r*.38,0,c-r*.25,cy-r*.28,r*.45);
+      sp.addColorStop(0,'rgba(255,255,255,.35)');sp.addColorStop(.3,'rgba(255,255,255,.1)');sp.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=sp;ctx.fillRect(0,0,W,W)}
     ctx.restore();
-    /* sphere outline */
-    ctx.lineWidth=1.2;ctx.strokeStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.arc(c,cy,r,0,7);ctx.stroke();
-    /* specular rim arcs */
-    ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.arc(c,cy,r-2,Math.PI*1.15,Math.PI*1.48);ctx.stroke();
-    ctx.lineWidth=1.2;ctx.strokeStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.arc(c,cy,r-2,Math.PI*.15,Math.PI*.35);ctx.stroke();
+    /* thin sphere outline */
+    ctx.lineWidth=1;ctx.strokeStyle='rgba(255,255,255,.15)';ctx.beginPath();ctx.arc(c,cy,r,0,7);ctx.stroke();
+    /* specular rim arc — top-left */
+    ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(c,cy,r-1.5,Math.PI*1.15,Math.PI*1.5);ctx.stroke();
     orbRaf=requestAnimationFrame(f)};orbRaf=requestAnimationFrame(f)}
 
 /* ---- calendar ---- */
