@@ -617,24 +617,12 @@ function orbStart(){cancelAnimationFrame(orbRaf);const cv=$('#orb');if(!cv)retur
     ctx.save();ctx.beginPath();ctx.arc(c,cy,r,0,7);ctx.clip();
     /* dark glass body */
     const body=ctx.createRadialGradient(c-r*.2,cy-r*.25,r*.08,c,cy,r);body.addColorStop(0,'rgba(255,255,255,.12)');body.addColorStop(.5,'rgba(40,20,60,.25)');body.addColorStop(1,'rgba(0,0,0,.35)');ctx.fillStyle=body;ctx.fillRect(0,0,W,W);
-    /* seven vivid chakra bands – distinct rings like the concept board */
+    /* smooth chakra gradient – no bars, just blended colour */
     ctx.globalCompositeOperation='lighter';
-    const bandH=r*2/7;
-    for(let i=0;i<7;i++){
-      const wave=.5+.5*Math.sin(tt*2*Math.PI/5-(6-i)*(run?.9:.4));
-      const sway=Math.sin(orbRot*2.5+i*.8)*r*.06*amp;
-      const bandY=cy-r+i*bandH+bandH/2;
-      const x=c+sway;
-      const al=.85+.15*wave*(.5+.5*amp);
-      const col=ORB_C[i],rgb=toRGB(col);
-      /* main band glow – tight, vivid */
-      const g=ctx.createRadialGradient(x,bandY,0,x,bandY,r*.55);
-      g.addColorStop(0,'rgba('+rgb+','+al+')');
-      g.addColorStop(.3,'rgba('+rgb+','+(al*.7)+')');
-      g.addColorStop(.6,'rgba('+rgb+','+(al*.2)+')');
-      g.addColorStop(1,'rgba('+rgb+',0)');
-      ctx.fillStyle=g;ctx.fillRect(x-r,bandY-bandH*.8,r*2,bandH*1.6);
-    }
+    const cg=ctx.createLinearGradient(c,cy-r,c,cy+r);
+    for(let i=0;i<7;i++){const rgb=toRGB(ORB_C[i]),wave=.5+.5*Math.sin(tt*2*Math.PI/5-(6-i)*(run?.9:.4)),al=.6+.2*wave*(.5+.5*amp);
+      cg.addColorStop(i/6,'rgba('+rgb+','+al+')');}
+    ctx.fillStyle=cg;ctx.fillRect(c-r,cy-r,r*2,r*2);
     /* bright white-hot centre core */
     const core=ctx.createRadialGradient(c,cy,0,c,cy,r*.28);
     core.addColorStop(0,'rgba(255,255,255,.45)');core.addColorStop(.4,'rgba(255,240,220,.15)');core.addColorStop(1,'rgba(255,255,255,0)');
