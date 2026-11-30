@@ -55,16 +55,16 @@ jobs:
           ./gradlew assembleDebug --no-daemon
 
       - name: Name the APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Sadhana.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Samarpan.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Sadhana-apk
-          path: Sadhana.apk
+          name: Samarpan-apk
+          path: Samarpan.apk
 
       - name: Publish as a release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest Sadhana.apk --title "Sadhana (latest build)" --notes "Debug APK built from commit ${GITHUB_SHA::7}. Install on Android and allow installs from this source."
+          gh release create latest Samarpan.apk --title "Samarpan (latest build)" --notes "Debug APK built from commit ${GITHUB_SHA::7}. Install on Android and allow installs from this source."
