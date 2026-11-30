@@ -598,30 +598,62 @@ let orbRaf=0,orbRot=0;
 /* Samarpan orb: a translucent glass sphere lit from inside by the seven chakras, crown (violet) at the top to root (red) at the bottom. */
 function orbStart(){cancelAnimationFrame(orbRaf);const cv=$('#orb');if(!cv)return;const ctx=cv.getContext('2d'),W=cv.width;if(!ctx||!ctx.createRadialGradient)return;
   let last=performance.now(),rate=.05,amp=0;const c=W/2,R=W*.34;
+  /* vivid neon chakra colours matching concept board */
+  const ORB_C=['#a855f7','#818cf8','#38bdf8','#4ade80','#facc15','#fb923c','#ef4444'];
+  const toRGB=h=>[1,3,5].map(j=>parseInt(h.slice(j,j+2),16)).join(',');
   const f=now=>{if(!document.body.contains(cv))return;const dt=Math.min(.05,(now-last)/1000);last=now;const run=TM.run;
     rate+=((run?.34:.05)-rate)*Math.min(1,dt*1.2);amp+=((run?1:.35)-amp)*Math.min(1,dt*1.2);orbRot+=rate*dt;const tt=now/1000;
-    const bob=Math.sin(tt*2*Math.PI/4.8)*6,cy=c-8+bob,breath=1+.025*Math.sin(tt*2*Math.PI/5.5)*(.5+amp),r=R*breath;
+    const bob=Math.sin(tt*2*Math.PI/4.8)*5,cy=c-6+bob,breath=1+.02*Math.sin(tt*2*Math.PI/5.5)*(.5+amp),r=R*breath;
     ctx.clearRect(0,0,W,W);
-    {const sg=ctx.createRadialGradient(c,c+W*.36,0,c,c+W*.36,W*.2);sg.addColorStop(0,'rgba(255,255,255,'+(.07-.01*(bob/6))+')');sg.addColorStop(1,'rgba(255,255,255,0)');ctx.save();ctx.scale(1,.28);ctx.fillStyle=sg;ctx.fillRect(0,(c+W*.36)/.28-W*.3,W,W*.6);ctx.restore()}
-    /* orbiting dots, moving in and out slowly */
-    for(let i=0;i<28;i++){const a=orbRot*1.6+i/28*Math.PI*2,k=.5+.5*Math.sin(tt*2*Math.PI/6+i*.9),rr=r*(1.2+.08*k*amp),x=c+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.34,col=CHK[i%7];
-      ctx.globalAlpha=(.18+.3*k)*(.3+.7*amp)*(Math.sin(a)>0?1:.55);ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,1.3+.9*k,0,7);ctx.fill()}
+    /* subtle ground reflection */
+    {const sg=ctx.createRadialGradient(c,c+W*.38,0,c,c+W*.38,W*.18);sg.addColorStop(0,'rgba(255,255,255,.06)');sg.addColorStop(1,'rgba(255,255,255,0)');ctx.save();ctx.scale(1,.26);ctx.fillStyle=sg;ctx.fillRect(0,(c+W*.38)/.26-W*.3,W,W*.6);ctx.restore()}
+    /* orbiting chakra dots */
+    for(let i=0;i<28;i++){const a=orbRot*1.6+i/28*Math.PI*2,k=.5+.5*Math.sin(tt*2*Math.PI/6+i*.9),rr=r*(1.22+.1*k*amp),x=c+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.32,col=ORB_C[i%7];
+      ctx.globalAlpha=(.22+.35*k)*(.3+.7*amp)*(Math.sin(a)>0?1:.5);ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,1.5+1*k,0,7);ctx.fill()}
     ctx.globalAlpha=1;
-    {const hg=ctx.createRadialGradient(c,cy,r*.7,c,cy,r*1.3);hg.addColorStop(0,'rgba(190,120,255,.20)');hg.addColorStop(1,'rgba(190,120,255,0)');ctx.fillStyle=hg;ctx.fillRect(0,0,W,W)}
+    /* outer halo – warm purple/pink */
+    {const hg=ctx.createRadialGradient(c,cy,r*.6,c,cy,r*1.35);hg.addColorStop(0,'rgba(180,100,255,.22)');hg.addColorStop(.5,'rgba(255,80,180,.08)');hg.addColorStop(1,'rgba(180,100,255,0)');ctx.fillStyle=hg;ctx.fillRect(0,0,W,W)}
+    /* clip to sphere */
     ctx.save();ctx.beginPath();ctx.arc(c,cy,r,0,7);ctx.clip();
-    const body=ctx.createRadialGradient(c-r*.25,cy-r*.3,r*.1,c,cy,r);body.addColorStop(0,'rgba(255,255,255,.18)');body.addColorStop(1,'rgba(255,255,255,.07)');ctx.fillStyle=body;ctx.fillRect(0,0,W,W);
+    /* dark glass body */
+    const body=ctx.createRadialGradient(c-r*.2,cy-r*.25,r*.08,c,cy,r);body.addColorStop(0,'rgba(255,255,255,.12)');body.addColorStop(.5,'rgba(40,20,60,.25)');body.addColorStop(1,'rgba(0,0,0,.35)');ctx.fillStyle=body;ctx.fillRect(0,0,W,W);
+    /* seven vivid chakra bands – distinct rings like the concept board */
     ctx.globalCompositeOperation='lighter';
-    for(let i=0;i<7;i++){const wave=.5+.5*Math.sin(tt*2*Math.PI/6.5-(6-i)*(run?.8:.35)),sway=Math.sin(orbRot*3+i*.7)*r*.1*amp,
-      y=cy-r*.66+i*(r*1.32/6),x=c+sway,rad=r*(.5+.06*wave),al=.72+.24*wave*(.4+.6*amp);
-      const g=ctx.createRadialGradient(x,y,0,x,y,rad),col=CHK[i],rgb=[1,3,5].map(j=>parseInt(col.slice(j,j+2),16)).join(',');
-      g.addColorStop(0,'rgba('+rgb+','+al+')');g.addColorStop(.55,'rgba('+rgb+','+al*.4+')');g.addColorStop(1,'rgba('+rgb+',0)');ctx.fillStyle=g;ctx.fillRect(x-rad,y-rad,rad*2,rad*2)}
+    const bandH=r*2/7;
+    for(let i=0;i<7;i++){
+      const wave=.5+.5*Math.sin(tt*2*Math.PI/5-(6-i)*(run?.9:.4));
+      const sway=Math.sin(orbRot*2.5+i*.8)*r*.06*amp;
+      const bandY=cy-r+i*bandH+bandH/2;
+      const x=c+sway;
+      const al=.85+.15*wave*(.5+.5*amp);
+      const col=ORB_C[i],rgb=toRGB(col);
+      /* main band glow – tight, vivid */
+      const g=ctx.createRadialGradient(x,bandY,0,x,bandY,r*.55);
+      g.addColorStop(0,'rgba('+rgb+','+al+')');
+      g.addColorStop(.3,'rgba('+rgb+','+(al*.7)+')');
+      g.addColorStop(.6,'rgba('+rgb+','+(al*.2)+')');
+      g.addColorStop(1,'rgba('+rgb+',0)');
+      ctx.fillStyle=g;ctx.fillRect(x-r,bandY-bandH*.8,r*2,bandH*1.6);
+      /* neon ring arc for each band */
+      ctx.lineWidth=2.2;ctx.strokeStyle='rgba('+rgb+','+(al*.9)+')';
+      ctx.beginPath();
+      const ringR=r*.75-Math.abs(i-3)*r*.06;
+      ctx.arc(x,bandY,ringR,Math.PI*.7,Math.PI*2.3);
+      ctx.stroke();
+    }
+    /* bright white-hot centre core */
+    const core=ctx.createRadialGradient(c,cy,0,c,cy,r*.28);
+    core.addColorStop(0,'rgba(255,255,255,.45)');core.addColorStop(.4,'rgba(255,240,220,.15)');core.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=core;ctx.fillRect(c-r*.3,cy-r*.3,r*.6,r*.6);
     ctx.globalCompositeOperation='source-over';
-    /* seven soft rings that drift upward inside the glass */
-    const hl=ctx.createLinearGradient(0,cy-r,0,cy+r);hl.addColorStop(0,'rgba(255,255,255,.24)');hl.addColorStop(.5,'rgba(255,255,255,0)');hl.addColorStop(1,'rgba(0,0,0,.10)');ctx.fillStyle=hl;ctx.fillRect(0,0,W,W);
+    /* glass highlight gradient */
+    const hl=ctx.createLinearGradient(0,cy-r,0,cy+r);hl.addColorStop(0,'rgba(255,255,255,.18)');hl.addColorStop(.4,'rgba(255,255,255,0)');hl.addColorStop(1,'rgba(0,0,0,.08)');ctx.fillStyle=hl;ctx.fillRect(0,0,W,W);
     ctx.restore();
-    ctx.lineWidth=1.4;ctx.strokeStyle='rgba(255,255,255,.26)';ctx.beginPath();ctx.arc(c,cy,r,0,7);ctx.stroke();
-    ctx.lineWidth=2.4;ctx.strokeStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(c,cy,r-3,Math.PI*1.12,Math.PI*1.5);ctx.stroke();
-    ctx.lineWidth=1.4;ctx.strokeStyle='rgba(255,255,255,.14)';ctx.beginPath();ctx.arc(c,cy,r-3,Math.PI*.12,Math.PI*.36);ctx.stroke();
+    /* sphere outline */
+    ctx.lineWidth=1.2;ctx.strokeStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.arc(c,cy,r,0,7);ctx.stroke();
+    /* specular rim arcs */
+    ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.arc(c,cy,r-2,Math.PI*1.15,Math.PI*1.48);ctx.stroke();
+    ctx.lineWidth=1.2;ctx.strokeStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.arc(c,cy,r-2,Math.PI*.15,Math.PI*.35);ctx.stroke();
     orbRaf=requestAnimationFrame(f)};orbRaf=requestAnimationFrame(f)}
 
 /* ---- calendar ---- */
