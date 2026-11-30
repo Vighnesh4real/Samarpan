@@ -514,14 +514,14 @@ function vSadhana(){
   return `<div style="margin:2px 0 6px;display:flex;gap:8px;justify-content:center;align-items:center">${V.renaming?`<input class="t" id="rnm" value="${esc(active().name)}" style="max-width:220px;text-align:center"><button class="btn" style="padding:10px 14px" data-act="rnsave">Save</button>`:`${mantraSelect()}<button class="ib" style="width:34px;height:34px;font-size:16px" data-act="rnstart" aria-label="Rename mantra">✎</button>`}</div>
   <div class="ring" id="ring">${ringSVG()}<button class="tap" id="tap" data-fast="add" aria-label="Count a bead"></button><div class="center"><b id="cnt">0</b><span>/ 108</span></div></div>
   <div style="display:flex;align-items:center;justify-content:center;gap:18px;margin:2px 0 4px"><button class="round" data-fast="sub">−</button><div id="totm" class="note" style="font-size:15px;color:var(--txt)"></div><button class="round" data-fast="add">+</button></div>
-  ${typeChips()}
-  <button class="glass set" data-act="go" data-v="mala" style="margin:0 0 12px">${svg('timer')}<span class="l">Mala timer<small>Time each mala, lap by lap</small></span><span class="ch">›</span></button>
-  ${rudCard()}
   <div class="glass stats" data-act="go" data-v="mala" style="cursor:pointer"><div>${svg('timer')}<b id="sMalas">0</b><span>Malas today</span></div><div>${svg('bead')}<b>108</b><span>Beads / Mala</span></div></div>
   <div class="glass card sm"><div style="display:flex;justify-content:space-between;font-size:14px"><b id="gtitle"></b><span id="gtxt"></span></div><div class="bar" style="margin:10px 0 6px"><i id="gbar"></i></div><div style="display:flex;justify-content:space-between" class="note"><span id="gpct"></span><span id="gleft"></span></div>
    <div style="display:flex;justify-content:space-between;margin-top:14px" class="note"><span>This month</span><span id="gmtxt"></span></div><div class="bar thin"><i id="gmbar"></i></div>
    <div style="display:flex;justify-content:space-between;margin-top:10px" class="note"><span>This year</span><span id="gytxt"></span></div><div class="bar thin"><i id="gybar"></i></div></div>
   <button class="btn ghost" style="width:100%;margin:2px 0 10px" data-act="resetcur">${V.resetArm?'Tap again to clear this mala':'↻ Reset'}</button>
+  ${typeChips()}
+  <button class="glass set" data-act="go" data-v="mala" style="margin:0 0 12px">${svg('timer')}<span class="l">Mala timer<small>Time each mala, lap by lap</small></span><span class="ch">›</span></button>
+  ${rudCard()}
   <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px 6px"><b style="font-size:14px">My Mantras</b></div>
   <div class="mchips" id="mchips"></div>`}
 
