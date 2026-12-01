@@ -291,7 +291,7 @@ function norm(d){const o=Object.assign(DEF(),d||{});o.log=o.log||{};
   o.streakDh=o.streakDh!==false;o.seen=!!o.seen;
   o.events=o.events||[];o.mlog=Array.isArray(o.mlog)?o.mlog:[];if(![1,2,3,4].includes(o.hlvl))o.hlvl=3;if(!['V','U','M'].includes(o.jtype))o.jtype='V';o.remind=o.remind||{on:false,time:'05:30'};o.v=3;return o}
 let S=DEF();
-const V={screen:'home',trackM:'all',trackT:'all',rn:1,calTab:'month',calMonth:new Date(),calSel:dkey(),range:'month',setSub:null,dhOpts:false,addMantra:false,rowMenu:null,resetArm:false,ev:null,toast:''};
+const V={screen:'home',trackM:'all',trackT:'all',rn:1,calTab:'month',calMonth:new Date(),calSel:dkey(),range:'month',setSub:null,dhOpts:false,addMantra:false,rowMenu:null,resetArm:false,ev:null,toast:'',pastResult:''};
 let lastMalaMs=null,malaStart=null,lastTap=0;
 
 /* ================= persistence ================= */
@@ -375,7 +375,6 @@ function keysBetween(a,b){const r=[];const d=new Date(a);while(d<=b){r.push(dkey
 function summary(keys){ // single source of truth for calendar + insights
   const today=dkey(),past=keys.filter(k=>k<=today);let c=0,p=0,b=0,t=0;
   past.forEach(k=>{const s=status(k);if(s==='c')c++;else if(s==='p')p++;const d=S.log[k];if(d){b+=d.b;t+=d.s+d.d}});
-  keys.forEach(k=>{if(k>today)return});
   return{elapsed:past.length,c,p,none:past.length-c-p,pct:past.length?Math.round(c/past.length*100):0,b,malas:Math.floor(b/BEADS),t}}
 function tithi(k){ // Meeus-style low-precision sun/moon; tithi at sunrise (06:00 IST)
   const [y,m,dd]=k.split('-').map(Number),jd=Date.UTC(y,m-1,dd,0,30)/86400000+2440587.5,d=jd-2451545,r=Math.PI/180;
@@ -772,6 +771,7 @@ function vSettings(){
   <div class="glass card"><div class="fld"><span class="l">Tint the glass with the accent<small class="note" style="display:block">Cards, buttons and borders take on the colour</small></span><button class="sw ${S.tint?'on':''}" data-act="tog" data-v="tint"></button></div></div>
   <div class="glass card"><h3>Preview</h3><div class="bar" style="margin:8px 0 12px"><i style="width:68%"></i></div><div class="row"><button class="btn">Primary</button><button class="btn ghost">Secondary</button></div></div>`;
   if(s==='backup')return `<div class="glass card"><h3>Backup &amp; Sync</h3><div class="note" style="margin-bottom:10px">${synced?'Synced to your account.':'Saved on this device. Copy a backup to move your practice to another phone.'}</div><button class="btn" style="width:100%" data-act="export">Copy backup</button><textarea class="t" id="bk" placeholder="Paste a backup here to restore" style="margin-top:10px"></textarea><button class="btn ghost" style="width:100%;margin-top:10px" data-act="import">Restore from pasted backup</button></div>
+   <div class="glass card"><h3>Add Past Sadhana</h3><div class="note" style="margin-bottom:10px">Type your past practice, one line per entry. Format:<br><code style="color:var(--amber2);font-size:12px">Mantra Name &nbsp; Amount &nbsp; malas/chants &nbsp; Date</code><br>Examples:<br><code style="color:var(--dim);font-size:12px">Om Namah Shivaya 10 malas 2024-11-15<br>Gayatri Mantra 500 chants 2024-12-01<br>Hanuman Chalisa 3 malas yesterday</code></div><textarea class="t" id="pastSad" rows="6" placeholder="Om Namah Shivaya 10 malas 2024-11-15" style="font-size:13px;line-height:1.6"></textarea><button class="btn" style="width:100%;margin-top:10px" data-act="pastimport">Add to my practice</button>${V.pastResult?`<div class="note" style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(var(--tint),.08)">${V.pastResult}</div>`:''}</div>
    <div class="glass card"><button class="btn ghost" style="width:100%" data-act="wipe">${V.resetArm==='wipe'?'Tap again to erase everything':'Erase all data'}</button></div>`;
   if(s==='about')return `<div class="glass card"><div style="text-align:center;padding:10px 0 4px"><div class="mi big" style="--c:#ff9a1f">${svg('lotus')}</div><h3 style="font:400 28px var(--serif);margin:12px 0 2px;color:#f3e6cf">Samarpan</h3><div class="note">Version 3.0</div></div><div class="note" style="text-align:center;line-height:1.6;margin-top:6px">A private japa, mala and meditation tracker. 108 beads per mala. All totals are derived from your counts.</div></div>`;
   return `<button class="set glass" data-act="sub" data-v="goals">${svg('target')}<span class="l">Practice Goals<small>Daily goal for each mantra</small></span><span class="ch">›</span></button>
@@ -869,6 +869,35 @@ document.addEventListener('click',e=>{
    case'remtog':S.remind.on=!S.remind.on;if(S.remind.on)ensureNotif();save();render();break;
    case'export':{const j=JSON.stringify(S);const t=$('#bk');t.value=j;t.select();try{navigator.clipboard.writeText(j).then(()=>toast('Backup copied'),()=>toast('Select and copy the text'))}catch(_){toast('Select and copy the text')}break}
    case'import':{try{const d=JSON.parse($('#bk').value);if(!d||!Array.isArray(d.mantras)||typeof d.log!=='object')throw 0;S=norm(d);save();toast('Restored');V.setSub=null;render()}catch(_){toast('That is not a valid backup')}break}
+   case'pastimport':{const raw=($('#pastSad')||{}).value||'';const lines=raw.split('\n').map(l=>l.trim()).filter(Boolean);
+     if(!lines.length){toast('Type at least one line');break}
+     let added=0,skipped=0,created=0,msgs=[];const today=dkey(),todayD=new Date();
+     for(const line of lines){
+       // parse: everything before the number is mantra name, then number, unit, optional date
+       const rx=/^(.+?)\s+(\d+(?:\.\d+)?)\s*(malas?|chants?)\s*(.*)$/i;const m=line.match(rx);
+       if(!m){skipped++;msgs.push('⚠ Could not parse: "'+esc(line.slice(0,40))+'"');continue}
+       const mname=m[1].trim(),amt=parseFloat(m[2]),unit=m[3].toLowerCase().startsWith('mala')?'mala':'chant';
+       let dateStr=m[4].trim();
+       // resolve date
+       let k;
+       if(!dateStr||dateStr.toLowerCase()==='today')k=today;
+       else if(dateStr.toLowerCase()==='yesterday'){const y=new Date(todayD);y.setDate(y.getDate()-1);k=dkey(y)}
+       else{const dp=/(\d{4})-(\d{1,2})-(\d{1,2})/.exec(dateStr)||/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/.exec(dateStr);
+         if(dp){const yr=dp[3]&&dp[3].length===4?dp[3]:dp[1],mo=(dp[3]&&dp[3].length===4?dp[1]:dp[2]).padStart(2,'0'),da=(dp[3]&&dp[3].length===4?dp[2]:dp[3]).padStart(2,'0');k=yr+'-'+mo+'-'+da}
+         else{skipped++;msgs.push('⚠ Bad date in: "'+esc(line.slice(0,40))+'"');continue}}
+       if(k>today){skipped++;msgs.push('⚠ Future date skipped: '+k);continue}
+       // find or create mantra
+       let mantra=S.mantras.find(x=>nrm(x.name)===nrm(mname));
+       if(!mantra){mantra={id:'m'+Date.now()+Math.random().toString(36).slice(2,5),name:mname,beads:0,goal:BEADS,unit:'mala'};S.mantras.push(mantra);created++}
+       // credit
+       const chants=unit==='mala'?Math.round(amt*BEADS):Math.round(amt);
+       mantra.beads+=chants;credit(k,mantra.id,chants);
+       if(unit==='mala'&&amt>=1)addMalaEntry(mantra.id,'V',amt,'manual',k);
+       else if(unit==='chant'&&chants>=BEADS)addMalaEntry(mantra.id,'V',Math.floor(chants/BEADS),'manual',k);
+       added++;msgs.push('✓ '+esc(mname)+': '+amt+' '+(unit==='mala'?'malas':'chants')+' on '+k)}
+     syncToday();save();
+     V.pastResult='<b>'+added+' entries added</b>'+(skipped?' · '+skipped+' skipped':'')+(created?' · '+created+' new mantras created':'')+'<br>'+msgs.join('<br>');
+     toast(added+' entries added');render();break}
    case'wipe':if(V.resetArm!=='wipe'){V.resetArm='wipe';render();setTimeout(()=>{if(V.resetArm==='wipe'){V.resetArm=false;V.screen==='settings'&&render()}},3000);break}
      V.resetArm=false;S=DEF();MS.laps=[];MS.acc=0;MS.run=false;MS.mid=null;MS.lapAcc=0;MS.counted=0;msSave();save();go('home');break;
   }});
