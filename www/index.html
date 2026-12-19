@@ -269,6 +269,8 @@ nav button.on{background:color-mix(in srgb,var(--amber) 18%,transparent);color:v
 .mi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .mi.big{width:72px;height:72px;margin:0 auto}.mi.big svg{width:34px;height:34px}
 .sh{font:400 17px var(--serif);color:#f3e6cf;margin:2px 0 8px}
+.tog{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
+.togch{display:inline-block;transition:transform .2s;font-size:18px}.togch.open{transform:rotate(90deg)}
 .pr{display:flex;align-items:center;gap:12px;width:100%;padding:9px 0;background:none;border:0;color:var(--txt);text-align:left;font-family:inherit}
 .pr+.pr{border-top:1px solid rgba(255,255,255,.06)}
 .pr b{display:block;font:400 17px var(--serif);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -344,7 +346,7 @@ function norm(d){const o=Object.assign(DEF(),d||{});o.log=o.log||{};
   o.streakDh=o.streakDh!==false;o.seen=!!o.seen;
   o.events=o.events||[];o.mlog=Array.isArray(o.mlog)?o.mlog:[];if(![1,2,3,4].includes(o.hlvl))o.hlvl=3;if(!['V','U','M'].includes(o.jtype))o.jtype='V';o.remind=o.remind||{on:false,time:'05:30'};if(!o.tone){o.tone='bell';o.sound=true}if(!Array.isArray(o.msess))o.msess=[];o.v=3;return o}
 let S=DEF();
-const V={screen:'home',trackM:'all',trackT:'all',rn:1,calTab:'month',calMonth:new Date(),calSel:dkey(),range:'month',setSub:null,dhOpts:false,addMantra:false,rowMenu:null,resetArm:false,ev:null,toast:'',pastResult:''};
+const V={screen:'home',trackM:'all',trackT:'all',rn:1,calTab:'month',calMonth:new Date(),calSel:dkey(),range:'month',setSub:null,dhOpts:false,addMantra:false,rowMenu:null,resetArm:false,ev:null,toast:'',pastResult:'',prowOpen:true};
 let lastMalaMs=null,malaStart=null,lastTap=0;
 
 /* ================= persistence ================= */
@@ -595,7 +597,7 @@ const yk=(()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)})(),
   return welcome+(due?`<div class="glass banner">${svg('bell')}<span>Practice reminder: ${fmtM(left)} malas left across your goals</span></div>`:'')+
    `<div class="greet"><svg class="orn" viewBox="0 0 24 24"><g fill="url(#wmg)" fill-opacity=".4" stroke="url(#wmg)" stroke-width=".5" stroke-linejoin="round"><path d="M12 21c-3-4-4-9 0-17 4 8 3 13 0 17z"/><path d="M12 21c-3.500-1-6.500-4-7-9 2.500.5 5 2 7 5z"/><path d="M12 21c3.500-1 6.500-4 7-9-2.500.5-5 2-7 5z"/><path d="M12 21c-5 0-9-3.500-10-9 3.500 0 6 1.200 8 3.500z"/><path d="M12 21c5 0 9-3.500 10-9-3.500 0-6 1.200-8 3.500z"/></g></svg><small>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</small><b>${greet()}</b></div>`+strip+hero+
    `<div class="tg2">${tile('g1','pick','Mantras',S.mantras.length+(S.mantras.length===1?' mantra':' mantras'),'Choose &amp; chant',spark(w7))}${tile('g2','dhyana','Dhyana',fmtDur(td.d||0),'Meditation today',spark(d7))}${tile('g3','calendar','Calendar',st+(st===1?' day':' days'),'Current streak',spark(w7))}${tile('g4','insights','Insights',sm.pct+'%','Days completed this month',spark(last7(d=>d.b>0?1:0)))}</div>`+`<button class="tile wide g5" data-act="go" data-v="mantras"><span class="go">↗</span><small>Mantras</small><span class="sb" style="font-size:15px">Add, rename and set goals for your sacred mantras</span></button>`+`<div class="tg2 tg-more">${tile('g3','mala','Mala timer',fmtM(td.b||0)+' malas','Time each mala, lap by lap')}${tile('g4','settings','Settings','Preferences','Goals, sound, look, backup')}</div>`+
-   `<div class="glass card"><h3 class="sh">Today's Practice</h3>${prow}</div>`+pastCard+goalsCard}
+   `<div class="glass card"><button class="sh tog" data-act="prowtog"><span>Today's Practice</span><span class="ch togch ${V.prowOpen?'open':''}" style="color:var(--dim)">›</span></button>${V.prowOpen?prow:''}</div>`+pastCard+goalsCard}
 
 function vSadhana(){
   return `<div style="margin:2px 0 6px;display:flex;gap:8px;justify-content:center;align-items:center">${V.renaming?`<input class="t" id="rnm" value="${esc(active().name)}" style="max-width:220px;text-align:center"><button class="btn" style="padding:10px 14px" data-act="rnsave">Save</button>`:`${mantraSelect()}<button class="ib" style="width:34px;height:34px;font-size:15px" data-act="rnstart" aria-label="Rename mantra">✎</button>`}</div>
@@ -950,6 +952,7 @@ document.addEventListener('click',e=>{
    case'tithigo':V.calSel=v;V.calTab='day';render();break;
    case'logday':V.logDay=!V.logDay;render();break;
    case'hlogtoggle':V.hlog=!V.hlog;render();break;
+   case'prowtog':V.prowOpen=!V.prowOpen;render();break;
    case'hlogsave':{const k=$('#hld').value;V.hld=k;V.hlog=false;if(!addPast(k,$('#hlm').value,Math.round(parseFloat($('#hln').value)*BEADS)))V.hlog=true,render();break}
    case'logsave':{const mid=$('#ldm').value,n=Math.round(parseFloat($('#ldn').value)*BEADS),m=S.mantras.find(x=>x.id===mid);if(!m||!(n>0)){toast('Enter the number of malas');break}
      m.beads+=n;credit(V.calSel,mid,n);addMalaEntry(mid,S.jtype,n/BEADS,'manual',V.calSel);V.logDay=false;save();render();toast('Added '+n/BEADS+(n===BEADS?' mala':' malas'));break}
