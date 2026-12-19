@@ -157,7 +157,7 @@ td{padding:5px 8px;color:#d8c8b0;border-top:1px solid rgba(var(--tint),.12)}tr.t
 .mchips button small{display:block;color:var(--dim);font-weight:500;font-size:11px}
 .mchips button.sel{border-color:var(--amber);box-shadow:0 0 12px rgba(var(--tint),.1)}
 .seg{display:flex;padding:3px;border-radius:20px;margin-bottom:12px}
-.seg button{flex:1;padding:8px;border:0;border-radius:17px;background:transparent;color:var(--txt);font:600 15px var(--sans)}
+.seg button{flex:1;padding:8px;min-height:44px;border:0;border-radius:17px;background:transparent;color:var(--txt);font:600 15px var(--sans)}
 .seg button.on{background:linear-gradient(180deg,rgba(255,200,120,.8),rgba(var(--tint),.7));color:#2a1200;box-shadow:0 0 12px rgba(var(--tint),.12)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;text-align:center}
 .cal .h{font:600 11px var(--sans);color:var(--txt);padding-bottom:2px}
@@ -180,9 +180,9 @@ textarea.t{min-height:110px;font:13px ui-monospace,Menlo,monospace}
 .fld:first-child{border-top:0}.fld svg{width:20px;height:20px;color:var(--amber2);fill:none;stroke:currentColor;stroke-width:1.7;flex:0 0 20px}
 .fld .l{flex:1}.fld input,.fld select{background:transparent;border:0;color:var(--txt);font:15px var(--sans);outline:0;text-align:right;min-width:0;-webkit-user-select:text;user-select:text;color-scheme:dark}
 .fld input.w{text-align:left;width:100%}
-.sw{width:50px;height:29px;border-radius:15px;background:rgba(var(--tint),.18);position:relative;border:0;padding:0;flex:0 0 50px}
-.sw::after{content:'';position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;transition:.15s}
-.sw.on{background:var(--amber)}.sw.on::after{left:24px}
+.sw{width:56px;height:32px;border-radius:16px;background:rgba(var(--tint),.18);position:relative;border:0;padding:0;flex:0 0 56px}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on{background:var(--amber)}.sw.on::after{left:27px}
 .set{display:flex;align-items:center;gap:14px;width:100%;padding:17px 16px;margin:12px 0;color:var(--txt);font:15px var(--sans);text-align:left}
 .set svg{width:24px;height:24px;color:var(--amber2)}.set .l{flex:1}.set small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
 nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:402px;display:flex;justify-content:space-around;padding:8px 6px;border-radius:26px;z-index:5;background:linear-gradient(150deg,rgba(48,46,43,.72),rgba(12,11,10,.88))}
@@ -307,14 +307,13 @@ body[data-s=pick] #wm,body[data-s=settings] #wm,body[data-s=mantras] #wm{opacity
 <style>.day{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.lpo{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px 14px calc(24px + env(safe-area-inset-bottom))}.lpc{width:100%;max-width:440px;animation:otmRise .45s cubic-bezier(.34,1.56,.64,1) both}</style>
 <style id="otm-glass">.glass{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/140px 140px,linear-gradient(116deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,0) 45%),linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.09) 50%,rgba(255,255,255,.14))!important;border:1px solid rgba(255,255,255,.22)!important;-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 0 22px rgba(255,255,255,.06),0 12px 30px rgba(0,0,0,.45)!important}</style>
 <style id="otm-fit">.tile small,.tile small+.sb{padding-right:40px}.tile b{overflow-wrap:anywhere}</style>
-<style id="otm-nonav">#nav{display:none!important}main{padding-bottom:calc(32px + env(safe-area-inset-bottom))!important}.tg-more{margin-top:12px}.tg-more .tile b{font-size:20px}</style>
 </head>
 <body>
 <div id="app"><header id="hdr"></header><main id="main"></main></div>
 <div id="wm"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="wmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c084fc"/><stop offset=".55" stop-color="#fb923c"/><stop offset="1" stop-color="#ffb84d"/></linearGradient></defs><g fill="url(#wmg)" fill-opacity=".30" stroke="url(#wmg)" stroke-width=".4"><path d="M12 21c-3-4-4-9 0-17 4 8 3 13 0 17z"/><path d="M12 21c-3.500-1-6.500-4-7-9 2.500.5 5 2 7 5z"/><path d="M12 21c3.500-1 6.500-4 7-9-2.500.5-5 2-7 5z"/><path d="M12 21c-5 0-9-3.500-10-9 3.500 0 6 1.200 8 3.500z"/><path d="M12 21c5 0 9-3.500 10-9-3.500 0-6 1.200-8 3.500z"/></g></svg></div>
 <nav id="nav" class="glass"></nav>
 <label id="hl" style="position:fixed;left:-99px;top:-99px;opacity:0;pointer-events:none"><input type="checkbox" switch id="hsw"></label>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="exceljs.min.js"></script>
 <script>
 (function(){
 'use strict';
@@ -566,7 +565,7 @@ function hdrRight(){const s=V.screen;
   if(s==='sadhana')return streakEl();
   if(s==='mala')return`<select class="chip" data-f="active" data-act="chg" style="max-width:150px">${S.mantras.map(m=>`<option value="${m.id}" ${m.id===S.active?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`;
   if(s==='dhyana')return`<button class="ib" data-act="dhopts">${svg('dots','i').replace('class="i"','class="i" style="stroke-width:2.4"')}</button>`;
-  if(s==='calendar')return`<input class="chip" type="month" value="${V.calMonth.getFullYear()}-${pad(V.calMonth.getMonth()+1)}" data-act="chg" data-f="calMonth" style="color-scheme:dark;width:128px">`;
+  if(s==='calendar')return`<input class="chip" type="month" value="${V.calMonth.getFullYear()}-${pad(V.calMonth.getMonth()+1)}" data-act="chg" data-f="calMonth" style="color-scheme:dark;width:155px">`;
   if(s==='mantras')return`<button class="ib" data-act="addm" style="font-size:26px;font-weight:300">+</button>`;
   if(s==='insights')return`<select class="chip" data-act="chg" data-f="range"><option value="month" ${V.range==='month'?'selected':''}>This Month</option><option value="week" ${V.range==='week'?'selected':''}>This Week</option><option value="all" ${V.range==='all'?'selected':''}>All Time</option></select>`;
   return'<span></span>'}
@@ -781,7 +780,7 @@ function cMonth(){
   let cells=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="h">${x}</div>`).join('')+'<div></div>'.repeat(first);
   for(let i=1;i<=n;i++){const k=y+'-'+pad(mo+1)+'-'+pad(i);cells+=`<button class="day ${status(k)} ${k===today?'t':''} ${k===V.calSel?'sel':''} ${S.events.some(e=>e.date===k)?'ev':''}" data-act="calpick" data-v="${k}">${i}${dtag(tithi(k))?'<i class="tt">'+dtag(tithi(k)).split(' ')[0].slice(0,4)+'</i>':''}</button>`}
   const keys=keysBetween(new Date(y,mo,1),new Date(y,mo,n)),sm=summary(keys);
-  return `<div class="glass card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><button class="ib" style="width:34px;height:34px" data-act="calnav" data-v="-1">‹</button><b style="font:600 17px var(--serif)">${V.calMonth.toLocaleString('en',{month:'long',year:'numeric'})}</b><button class="ib" style="width:34px;height:34px" data-act="calnav" data-v="1">›</button></div><div class="cal">${cells}</div><div class="note" style="text-align:center;margin-top:10px">Long-press a day to add malas to it</div></div>
+  return `<div class="glass card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><button class="ib" style="width:44px;height:44px" data-act="calnav" data-v="-1">‹</button><b style="font:600 17px var(--serif)">${V.calMonth.toLocaleString('en',{month:'long',year:'numeric'})}</b><button class="ib" style="width:44px;height:44px" data-act="calnav" data-v="1">›</button></div><div class="cal">${cells}</div><div class="note" style="text-align:center;margin-top:10px">Long-press a day to add malas to it</div></div>
   ${progCard(V.calSel)}
   <div class="glass card sm"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><b style="font-size:15px">Monthly Summary</b><span class="note">${V.calMonth.toLocaleString('en',{month:'short',year:'numeric'})}</span></div>${sumBody(sm)}</div>`+monthTrack(keys)}
 function sumBody(sm){return `<div style="display:flex;gap:14px;align-items:center"><div class="donut" style="background:conic-gradient(${CHR.map((c,k)=>c+' '+(k/6*sm.pct*3.6).toFixed(1)+'deg').join(',')},rgba(255,255,255,.12) ${sm.pct*3.6}deg)"><div>${sm.pct}%</div></div>
@@ -789,7 +788,7 @@ function sumBody(sm){return `<div style="display:flex;gap:14px;align-items:cente
   <div class="legend" style="text-align:right;font-size:13px"><div>${sm.malas}<br><span class="note">Total Malas</span></div><div>${fmtHMS(sm.t)}<br><span class="note">Total Time</span></div></div></div>`}
 function cDay(){
   const k=V.calSel,t=tithi(k),evs=S.events.filter(e=>e.date===k).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
-  let h=`<div class="glass card sm" style="display:flex;align-items:center;gap:8px"><button class="ib" style="width:34px;height:34px" data-act="daynav" data-v="-1">‹</button><div style="flex:1;text-align:center"><b>${pk(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(',','')}</b><div class="note">${t.name} · ${t.paksha} · till ${fmtTD(t.end,k)}</div></div><button class="ib" style="width:34px;height:34px" data-act="daynav" data-v="1">›</button></div>`+progCard(k);
+  let h=`<div class="glass card sm" style="display:flex;align-items:center;gap:8px"><button class="ib" style="width:44px;height:44px" data-act="daynav" data-v="-1">‹</button><div style="flex:1;text-align:center"><b>${pk(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(',','')}</b><div class="note">${t.name} · ${t.paksha} · till ${fmtTD(t.end,k)}</div></div><button class="ib" style="width:44px;height:44px" data-act="daynav" data-v="1">›</button></div>`+progCard(k);
   if(V.ev)h+=evForm();else{
     h+=evs.map(e=>`<button class="tl glass" style="border-radius:14px;margin:8px 0;padding:14px" data-act="evedit" data-v="${e.id}"><span><b>${esc(e.title||'Untitled')}</b><small>${e.allDay?'All day':esc(e.start)+' – '+esc(e.end)}${e.mid&&S.mantras.find(m=>m.id===e.mid)?' · '+esc(S.mantras.find(m=>m.id===e.mid).name)+(e.malas?' × '+esc(e.malas)+' malas':''):''}${e.loc?' · '+esc(e.loc):''}</small></span><span class="ch" style="color:var(--amber2)">›</span></button>`).join('')||`<div class="note" style="text-align:center;margin:10px">No plans for this day</div>`;
     h+=`<button class="btn" style="width:100%" data-act="evnew">+ Add plan</button>`;
@@ -813,7 +812,7 @@ function cTithi(){
   for(let i=1;i<=n;i++){const k=y+'-'+pad(mo+1)+'-'+pad(i),x=tithi(k),tg=dtag(x);
     rows+=`<button class="tl ${k===dkey()?'on':''}" data-act="tithigo" data-v="${k}"><span><b>${pk(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric'})} · ${x.name}${tg&&tg!==x.name?' <span style="color:var(--amber2)">· '+tg+'</span>':''}</b><small>${x.paksha==='Shukla Paksha'?'Shukla':'Krishna'} · till ${fmtTD(x.end,k)}${x.skip?' · then '+x.skip+' (kshaya)':''}</small></span><span style="color:var(--amber2)">›</span></button>`}
   return `<div class="glass card"><div class="note">Today at sunrise (${fmtT(t.sunrise)})</div><div style="font:600 26px var(--serif);margin:4px 0">${t.name}</div><div style="color:var(--amber2)">${t.paksha} · till ${fmtTD(t.end,dkey())}</div></div>
-  <div class="glass card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><button class="ib" style="width:34px;height:34px" data-act="calnav" data-v="-1">‹</button><b style="font:600 17px var(--serif)">${V.calMonth.toLocaleString('en',{month:'long',year:'numeric'})}</b><button class="ib" style="width:34px;height:34px" data-act="calnav" data-v="1">›</button></div>${rows}</div>
+  <div class="glass card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><button class="ib" style="width:44px;height:44px" data-act="calnav" data-v="-1">‹</button><b style="font:600 17px var(--serif)">${V.calMonth.toLocaleString('en',{month:'long',year:'numeric'})}</b><button class="ib" style="width:44px;height:44px" data-act="calnav" data-v="1">›</button></div>${rows}</div>
   <div class="note">Tithi at sunrise in Mumbai, worked out from the moon and sun the same way a panchang does. End times can differ from Drik Panchang by a few minutes, and fast days can follow extra rules, so check important dates there.</div>`}
 
 /* ---- mantras ---- */
