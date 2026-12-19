@@ -10,6 +10,38 @@ button:active,[role=button]:active{scale:.94;transition-duration:.08s}
 @keyframes otmRise{0%{opacity:0;transform:translateY(22px) scale(.96);filter:blur(10px)}70%{opacity:1;transform:translateY(-1.5px) scale(1.003);filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #main.enter .glass,#main.enter .tile,#main.enter .hero{animation:otmRise .8s cubic-bezier(.34,1.56,.64,1) both}
+
+#mroot{display:flex;flex-direction:column;min-height:calc(100dvh - 120px);padding-bottom:20px}
+.mwrap{position:relative;width:min(300px,82vw);aspect-ratio:1;margin:6px auto 0}
+.msvg{width:100%;height:100%;overflow:visible}
+.mtrk{fill:none;stroke:rgba(255,255,255,.07);stroke-width:10}
+.marc{fill:none;stroke-width:10;stroke-linecap:round;transform:rotate(-90deg);transform-origin:140px 140px;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--amber) 60%,transparent))}
+.mhd{fill:#fff;filter:drop-shadow(0 0 8px var(--amber))}
+#mroot:not(.run) .mhd{opacity:.5}
+#mdots circle{fill:rgba(255,255,255,.18);transition:fill .3s}#mdots circle.on{fill:var(--amber2)}
+#mroot.run .mbg{animation:mbreath 3.2s ease-in-out infinite;transform-origin:140px 140px}
+@keyframes mbreath{50%{transform:scale(1.12);opacity:.7}}
+#mroot.over .marc{stroke:#ef5b5b}
+.mctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none}
+.mctr .mk{font:600 11px var(--sans);letter-spacing:.16em;color:rgba(255,255,255,.5)}
+.mctr b#mlap{font-family:var(--sec)!important;font-weight:600;font-size:46px;font-variant-numeric:tabular-nums;color:var(--amber2);letter-spacing:-1px;line-height:1.05}
+.mctr .mall{font-family:var(--sec)!important;font-size:22px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.8);margin-top:10px}
+.mname{text-align:center;color:var(--dim);font-size:14px;margin:4px 0 14px}.mname b{color:var(--txt)}
+#mroot .mtstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding:14px 6px;border-radius:22px;margin-bottom:18px}
+#mroot .mtstat b{display:block!important;font:600 19px var(--sans);font-variant-numeric:tabular-nums}#mroot .mtstat span{font-size:12px;color:var(--dim)}
+#mroot .mbtns{margin-top:0;justify-content:center;gap:28px;padding:0}
+#mroot .mc{width:104px;height:104px;font-size:18px}
+#mroot .mc.l{background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.mfin{width:100%;margin-top:16px}.mfin[hidden]{display:none}
+.mlist{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+#mroot .mtrow{display:grid;box-shadow:none;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-variant-numeric:tabular-nums}
+.mtrow .mn{font:600 14px var(--sans);color:var(--dim)}.mtrow .ml b{font:600 17px var(--sans)}.mtrow .ml em{font-style:normal;font-size:11px;margin-left:8px;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.08)}
+.mtrow .ma{font-size:13px;color:var(--dim)}
+.mtrow.fast .ml b{color:var(--amber2)}.mtrow.fast em{color:var(--amber2)}.mtrow.slow .ml b{color:#ef7b7b}.mtrow.slow em{color:#ef7b7b}
+.mtrow.new{animation:mnew .6s cubic-bezier(.34,1.56,.64,1)}@keyframes mnew{from{transform:translateY(-10px) scale(.97);opacity:0}}
+.mempty{text-align:center;color:var(--dim);padding:18px;font-size:14px}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}.srow div{flex:1}.srow b{display:block;font-size:14.5px}.srow span{font-size:12.5px;color:var(--dim)}
+@media(prefers-reduced-motion:reduce){#mroot .mbg,.mrow.new{animation:none!important}}
 </style>
 <style id="otm-theme">
 *:not(svg):not(text):not(tspan){font-family:"Google Sans",-apple-system,system-ui,sans-serif!important;letter-spacing:-.005em}
@@ -311,7 +343,7 @@ function norm(d){const o=Object.assign(DEF(),d||{});o.log=o.log||{};
     if(k===dkey()&&!e.gs){e.gs={};o.mantras.forEach(m=>{if(m.goal>0)e.gs[m.id]=m.goal})}}   // today follows the per-mantra goals right away
   o.mantras.forEach(m=>{let t=0;for(const k in o.log){const mm=o.log[k].mm;if(mm)t+=mm[m.id]||0}if(m.beads<t)m.beads=t});
   o.streakDh=o.streakDh!==false;o.seen=!!o.seen;
-  o.events=o.events||[];o.mlog=Array.isArray(o.mlog)?o.mlog:[];if(![1,2,3,4].includes(o.hlvl))o.hlvl=3;if(!['V','U','M'].includes(o.jtype))o.jtype='V';o.remind=o.remind||{on:false,time:'05:30'};if(!o.tone){o.tone='bell';o.sound=true}o.v=3;return o}
+  o.events=o.events||[];o.mlog=Array.isArray(o.mlog)?o.mlog:[];if(![1,2,3,4].includes(o.hlvl))o.hlvl=3;if(!['V','U','M'].includes(o.jtype))o.jtype='V';o.remind=o.remind||{on:false,time:'05:30'};if(!o.tone){o.tone='bell';o.sound=true}if(!Array.isArray(o.msess))o.msess=[];o.v=3;return o}
 let S=DEF();
 const V={screen:'home',trackM:'all',trackT:'all',rn:1,calTab:'month',calMonth:new Date(),calSel:dkey(),range:'month',setSub:null,dhOpts:false,addMantra:false,rowMenu:null,resetArm:false,ev:null,toast:'',pastResult:''};
 let lastMalaMs=null,malaStart=null,lastTap=0;
@@ -583,8 +615,8 @@ function vSadhana(){
 
 /* ---- mala stopwatch ---- */
 const MS=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('sadhana.ms')||'{}')}catch(e){}
-  return{run:!!o.run,start:+o.start||0,acc:+o.acc||0,lapAcc:+o.lapAcc||0,counted:+o.counted||0,laps:Array.isArray(o.laps)?o.laps:[],mid:o.mid||null,raf:0}})();
-const msSave=()=>{try{localStorage.setItem('sadhana.ms',JSON.stringify({run:MS.run,start:MS.start,acc:MS.acc,lapAcc:MS.lapAcc,counted:MS.counted,laps:MS.laps,mid:MS.mid}))}catch(e){}};
+  return{run:!!o.run,start:+o.start||0,acc:+o.acc||0,lapAcc:+o.lapAcc||0,counted:+o.counted||0,laps:Array.isArray(o.laps)?o.laps:[],mid:o.mid||null,t0:+o.t0||0,raf:0}})();
+const msSave=()=>{try{localStorage.setItem('sadhana.ms',JSON.stringify({run:MS.run,start:MS.start,acc:MS.acc,lapAcc:MS.lapAcc,counted:MS.counted,laps:MS.laps,mid:MS.mid,t0:MS.t0}))}catch(e){}};
 const msEl=()=>MS.acc+(MS.run?Date.now()-MS.start:0);
 function msBank(){const e=msEl(),dt=(e-MS.counted)/1000;if(dt>0&&dt<86400){day(dkey()).s+=dt;MS.counted=e;save()}else if(dt>=86400)MS.counted=e;msSave()}
 if(MS.run)setTimeout(msBank,0);
@@ -595,11 +627,24 @@ function msBeads(force){const B=MS.B&&MS.B[0]&&document.body.contains(MS.B[0])?M
     const k=d<TR?Math.round((1-d/TR)*10)/10:0;if(!force&&b._k===k)return;b._k=k;
     b.setAttribute('fill',k?'url(#lit)':'url(#pearl)');b.style.filter=k?'drop-shadow(0 0 '+(2+7*k)+'px var(--amber)) brightness('+(1+.4*k)+')':'';
     b.style.transform=k>.8?'scale(1.5)':'';b.style.transformBox='fill-box';b.style.transformOrigin='center'})}
-function msLoop(){cancelAnimationFrame(MS.raf);let lastBank=Date.now();const f=()=>{const c=$('#mclock');if(!c||!MS.run)return;const e=msEl();c.textContent=fmtCs(e);const l=$('#mlap');if(l)l.textContent=fmtCs(e-MS.lapAcc);msBeads();
+function msLoop(){cancelAnimationFrame(MS.raf);let lastBank=Date.now();const f=()=>{const c=$('#mclock');if(!c||!MS.run)return;const e=msEl();c.textContent=fmtCs(e);const l=$('#mlap');if(l)l.textContent=fmtCs(e-MS.lapAcc);msBeads();msRing();
   if(Date.now()-lastBank>5000){lastBank=Date.now();msBank()}MS.raf=requestAnimationFrame(f)};MS.raf=requestAnimationFrame(f)}
 function msRank(){const L=MS.laps;if(L.length<3)return{};let f=L[0],sl=L[0];L.forEach(r=>{if(r.lap<f.lap)f=r;if(r.lap>sl.lap)sl=r});return{f:f.n,s:sl.n}}
 function msTable(newest){const L=MS.laps.slice().reverse(),rk=msRank();
-  return L.length?L.map((r,i)=>`<tr class="${r.n===rk.f?'fast':r.n===rk.s?'slow':''} ${newest&&i===0?'new':''}"><td>${pad(r.n)}</td><td>${fmtCs(r.lap)}</td><td>${fmtCs(r.all)}</td></tr>`).join(''):'<tr><td colspan="3" class="empty">Tap Mala at the end of each round</td></tr>'}
+  return L.length?L.map((r,i)=>`<div class="mtrow ${r.n===rk.f?'fast':r.n===rk.s?'slow':''} ${newest&&i===0?'new':''}"><span class="mn">${pad(r.n)}</span><span class="ml"><b>${fmtCs(r.lap)}</b>${r.n===rk.f?'<em>Fastest</em>':r.n===rk.s?'<em>Slowest</em>':''}</span><span class="ma">${fmtCs(r.all)}</span></div>`).join(''):'<div class="mempty">Tap <b>Mala</b> at the end of each round. Each one is added to today.</div>'}
+function msStats(){const L=MS.laps,n=L.length,avg=n?L.reduce((a,l)=>a+l.lap,0)/n:0,f=n?Math.min(...L.map(l=>l.lap)):0;return{n,avg,f}}
+function msRing(){const g=$('#mring');if(!g)return;const e=msEl(),lap=e-MS.lapAcc,T=msTarget(),p=Math.min(1,lap/T),C=2*Math.PI*112;
+  g.style.strokeDashoffset=(C*(1-p)).toFixed(1);const h=$('#mhead');if(h){const a=p*2*Math.PI-Math.PI/2;h.setAttribute('cx',(140+Math.cos(a)*112).toFixed(1));h.setAttribute('cy',(140+Math.sin(a)*112).toFixed(1))}
+  const k=Math.floor(p*BEADS);if(MS._k!==k){MS._k=k;document.querySelectorAll('#mdots circle').forEach((d,i)=>d.classList.toggle('on',i<k))}
+  const r=$('#mroot');if(r)r.classList.toggle('over',lap>T&&MS.laps.length>0)}
+function msFinish(){const e=msEl();if(!MS.laps.length&&e<5000){toast('Nothing to save yet');return}
+  if(MS.run){MS.acc=e;MS.run=false;cancelAnimationFrame(MS.raf)}msBank();
+  const start=MS.t0||(Date.now()-e),k=dkey(new Date(start));
+  S.msess=S.msess||[];S.msess.push({id:'s'+Date.now().toString(36),k,at:start,dur:Math.round(e),mid:MS.mid||S.active,laps:MS.laps.map(l=>Math.round(l.lap))});
+  MS.acc=0;MS.lapAcc=0;MS.counted=0;MS.laps=[];MS.mid=null;MS.t0=0;save();msSave();toast('Session saved to Calendar');haptic([30,40,60],true);try{tick(true)}catch(x){}render()}
+function sessCard(k){const L=(S.msess||[]).filter(x=>x.k===k).sort((a,b)=>a.at-b.at);if(!L.length)return'';
+  return `<div class="glass card sm"><b style="font-size:15px">Timed sessions</b>${L.map(x=>{const m=S.mantras.find(y=>y.id===x.mid),n=x.laps.length,avg=n?x.laps.reduce((a,b)=>a+b,0)/n:0;
+   return `<div class="srow"><div><b>${new Date(x.at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})} · ${esc(m?m.name:'Mantra')}</b><span>${n} ${n===1?'mala':'malas'} · ${fmtHMS(x.dur/1000)}${n?' · avg '+fmtCs(avg):''}</span></div><button class="ib" style="width:40px;height:40px" data-act="msdel" data-v="${x.id}" aria-label="Delete session">×</button></div>`}).join('')}<div class="note">Malas and time from sessions are already counted in this day.</div></div>`}
 const msName=()=>esc(((MS.run||MS.laps.length||MS.acc)&&S.mantras.find(x=>x.id===MS.mid)||active()).name);
 function msUI(newest){const r=$('#mroot');if(!r)return;r.classList.toggle('run',MS.run);
   const set=(i,v)=>{const e=$(i);if(e)e.textContent=v},e=msEl();
@@ -607,8 +652,8 @@ function msUI(newest){const r=$('#mroot');if(!r)return;r.classList.toggle('run',
   set('#mclock',fmtCs(e));set('#mlap',fmtCs(e-MS.lapAcc));
   const t=$('#mtoggle');if(t)t.textContent=MS.run?'Stop':(MS.acc?'Resume':'Start');
   const l=$('#mleft');if(l){l.textContent=MS.run?'Mala':'Reset';l.dataset.act=MS.run?'msnext':'msreset'}
-  const tb=$('#mtb');if(tb)tb.innerHTML=msTable(newest)}
-function msToggle(){if(MS.run){msBank();MS.acc=msEl();MS.run=false;cancelAnimationFrame(MS.raf);haptic(18,false)}else{if(!MS.mid||(!MS.laps.length&&!MS.acc))MS.mid=S.active;MS.start=Date.now();MS.run=true;haptic(26,false);msLoop()}msSave();msUI()}
+  const tb=$('#mtb');if(tb)tb.innerHTML=msTable(newest);const st=msStats();set('#msN',st.n);set('#mavg',st.n?fmtCs(st.avg):'–');set('#mfast',st.n?fmtCs(st.f):'–');const fb=$('#mfin');if(fb)fb.hidden=MS.run||(!MS.laps.length&&msEl()<5000);msRing()}
+function msToggle(){if(MS.run){msBank();MS.acc=msEl();MS.run=false;cancelAnimationFrame(MS.raf);haptic(18,false)}else{if(!MS.mid||(!MS.laps.length&&!MS.acc))MS.mid=S.active;if(!MS.laps.length&&!MS.acc)MS.t0=Date.now();MS.start=Date.now();MS.run=true;haptic(26,false);msLoop()}msSave();msUI()}
 function msNext(){
   if(!MS.run){toast('Start the timer first');return}
   const e=msEl(),m=S.mantras.find(x=>x.id===MS.mid)||active(),cur=m.beads%BEADS,add=cur===0?BEADS:BEADS-cur;
@@ -619,13 +664,18 @@ function msNext(){
   const n=$('#msN');if(n){n.classList.remove('bump');void n.offsetWidth;n.classList.add('bump')}}
 function msReset(){if(!MS.laps.length&&!MS.acc&&!MS.run){toast('Timer is already clear');return}
   if(!V.resetArm){V.resetArm='ms';const b=$('#mleft');if(b)b.textContent='Sure?';setTimeout(()=>{if(V.resetArm==='ms'){V.resetArm=false;const b=$('#mleft');if(b&&!MS.run)b.textContent='Reset'}},3000);return}
-  V.resetArm=false;msBank();MS.run=false;MS.acc=0;MS.lapAcc=0;MS.counted=0;MS.laps=[];MS.mid=null;cancelAnimationFrame(MS.raf);msSave();msUI()}
+  V.resetArm=false;msBank();MS.run=false;MS.acc=0;MS.lapAcc=0;MS.counted=0;MS.laps=[];MS.mid=null;MS.t0=0;cancelAnimationFrame(MS.raf);msSave();render()}
 function vMala(){
-  const e=msEl();
+  const e=msEl(),st=msStats(),C=(2*Math.PI*112).toFixed(1);let dots='';for(let i=0;i<BEADS;i++){const a=i/BEADS*2*Math.PI-Math.PI/2;dots+=`<circle cx="${(140+Math.cos(a)*128).toFixed(1)}" cy="${(140+Math.sin(a)*128).toFixed(1)}" r="${i%27===0?2.6:1.5}"/>`}
   return `<div id="mroot" class="${MS.run?'run':''}">
-  <div class="mtop"><b id="mclock">${fmtCs(e)}</b><span id="mlap">${fmtCs(e-MS.lapAcc)}</span><div class="note" id="mlab">${MS.laps.length} ${MS.laps.length===1?'mala':'malas'} · <b>${msName()}</b></div></div>
-  <div class="mtab"><table><thead><tr><th>Mala</th><th>Mala time</th><th>Overall time</th></tr></thead><tbody id="mtb">${msTable(false)}</tbody></table></div>
-  <div class="mbtns"><button class="mc l" id="mleft" data-act="${MS.run?'msnext':'msreset'}">${MS.run?'Mala':'Reset'}</button><button class="mc r" id="mtoggle" data-act="mstoggle">${MS.run?'Stop':(MS.acc?'Resume':'Start')}</button></div></div>`}
+  <div class="mwrap"><svg class="msvg" viewBox="0 0 280 280" aria-hidden="true"><defs><linearGradient id="mgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--amber2)"/><stop offset="1" stop-color="var(--amber)"/></linearGradient><radialGradient id="mglow"><stop offset="0" stop-color="var(--amber)" stop-opacity=".22"/><stop offset="1" stop-color="var(--amber)" stop-opacity="0"/></radialGradient></defs>
+   <circle cx="140" cy="140" r="104" fill="url(#mglow)" class="mbg"/><g id="mdots">${dots}</g><circle cx="140" cy="140" r="112" class="mtrk"/><circle id="mring" cx="140" cy="140" r="112" class="marc" stroke="url(#mgrad)" style="stroke-dasharray:${C};stroke-dashoffset:${C}"/><circle id="mhead" cx="140" cy="28" r="6" class="mhd"/></svg>
+   <div class="mctr"><span class="mk">THIS MALA</span><b id="mlap">${fmtCs(e-MS.lapAcc)}</b><span id="mclock" class="mall">${fmtCs(e)}</span><span class="mk">TOTAL</span></div></div>
+  <div class="mname" id="mlab">${MS.laps.length} ${MS.laps.length===1?'mala':'malas'} · <b>${msName()}</b></div>
+  <div class="glass mtstat"><div><b id="msN">${st.n}</b><span>Malas</span></div><div><b id="mavg">${st.n?fmtCs(st.avg):'–'}</b><span>Average</span></div><div><b id="mfast">${st.n?fmtCs(st.f):'–'}</b><span>Fastest</span></div></div>
+  <div class="mbtns"><button class="mc l" id="mleft" data-act="${MS.run?'msnext':'msreset'}">${MS.run?'Mala':'Reset'}</button><button class="mc r" id="mtoggle" data-act="mstoggle">${MS.run?'Stop':(MS.acc?'Resume':'Start')}</button></div>
+  <button class="btn mfin" id="mfin" data-act="msfin" ${MS.run||(!MS.laps.length&&e<5000)?'hidden':''}>Finish & save to Calendar</button>
+  <div class="mlist" id="mtb">${msTable(false)}</div></div>`}
 
 /* ---- dhyana ---- */
 const TM={total:1200,left:1200,run:false,endAt:0,iv:0,banked:0,lastBank:0};
@@ -725,7 +775,7 @@ function vCalendar(){
 function progCard(k){const d=getDay(k),p=progress(k);
   return `<div class="glass card sm"><div style="display:flex;justify-content:space-between"><b style="font-size:15px">${pk(k).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})} – Progress</b><b style="color:var(--amber2)">${p.target?p.pct+'%':'No goals'}</b></div><div class="bar" style="margin:10px 0"><i style="width:${p.pct}%"></i></div>
    <div class="stats" style="margin:0;padding:4px 0"><div>${svg('timer')}<b>${fmtM(p.done)} / ${fmtM(p.target)}</b><span>Malas</span></div><div>${svg('bead')}<b>${p.done} / ${p.target}</b><span>Chants</span></div><div>${svg('clock')}<b>${fmtHMS(d.s+d.d)}</b><span>Total Time</span></div></div>
-   <div class="note" style="text-align:center;margin-top:6px">${d.b} chants in total that day · progress counts each mantra up to its own daily goal</div></div>`+dayTrack(k)}
+   <div class="note" style="text-align:center;margin-top:6px">${d.b} chants in total that day · progress counts each mantra up to its own daily goal</div></div>`+sessCard(k)+dayTrack(k)}
 function cMonth(){
   const y=V.calMonth.getFullYear(),mo=V.calMonth.getMonth(),first=new Date(y,mo,1).getDay(),n=new Date(y,mo+1,0).getDate(),today=dkey();
   let cells=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="h">${x}</div>`).join('')+'<div></div>'.repeat(first);
@@ -948,6 +998,8 @@ document.addEventListener('click',e=>{
      syncToday();save();toast('Goals saved');render();break}
    case'tog':S[v]=!S[v];save();render();break;
    case'testh':haptic(14,false);setTimeout(()=>haptic([40,50,40,50,120],true),500);break;
+   case'msfin':msFinish();break;
+   case'msdel':S.msess=(S.msess||[]).filter(x=>x.id!==v);save();render();break;
    case'testb':{const o=S.sound;S.sound=true;tick(false);setTimeout(()=>{tick(true);S.sound=o},700);break}
    case'accent':S.accent=v;save();render();break;
    case'remtog':S.remind.on=!S.remind.on;if(S.remind.on)ensureNotif();save();render();break;
