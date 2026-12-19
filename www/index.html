@@ -206,7 +206,7 @@ th,.cal .h{font-weight:500}
 @keyframes ripbig{to{transform:translate(-50%,-50%) scale(3.4);opacity:0}}
 .ty{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px;border-radius:14px;color:var(--txt);font-family:var(--sans)}
 .ty b{font:700 17px var(--sans)}.ty span{font:500 11px var(--sec)}
-.ty.on{background:linear-gradient(180deg,#f4ecdc,#cfc2a9);color:#1a1510;border-color:#f4ecdc}
+.ty.on,.ty.glass.on{background:linear-gradient(180deg,#f4ecdc,#cfc2a9)!important;color:#1a1510!important;border-color:#f4ecdc!important;box-shadow:0 0 18px color-mix(in srgb,var(--amber) 35%,transparent)}.ty.on b,.ty.on span{color:#1a1510!important}
 .ty.sm{flex-direction:row;padding:6px 12px;min-width:38px;justify-content:center}.ty.sm b{font-size:15px}
 #main.enter{animation:sin .3s ease-out}
 @keyframes sin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
