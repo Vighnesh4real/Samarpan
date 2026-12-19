@@ -311,7 +311,7 @@ function norm(d){const o=Object.assign(DEF(),d||{});o.log=o.log||{};
     if(k===dkey()&&!e.gs){e.gs={};o.mantras.forEach(m=>{if(m.goal>0)e.gs[m.id]=m.goal})}}   // today follows the per-mantra goals right away
   o.mantras.forEach(m=>{let t=0;for(const k in o.log){const mm=o.log[k].mm;if(mm)t+=mm[m.id]||0}if(m.beads<t)m.beads=t});
   o.streakDh=o.streakDh!==false;o.seen=!!o.seen;
-  o.events=o.events||[];o.mlog=Array.isArray(o.mlog)?o.mlog:[];if(![1,2,3,4].includes(o.hlvl))o.hlvl=3;if(!['V','U','M'].includes(o.jtype))o.jtype='V';o.remind=o.remind||{on:false,time:'05:30'};o.v=3;return o}
+  o.events=o.events||[];o.mlog=Array.isArray(o.mlog)?o.mlog:[];if(![1,2,3,4].includes(o.hlvl))o.hlvl=3;if(!['V','U','M'].includes(o.jtype))o.jtype='V';o.remind=o.remind||{on:false,time:'05:30'};if(!o.tone){o.tone='bell';o.sound=true}o.v=3;return o}
 let S=DEF();
 const V={screen:'home',trackM:'all',trackT:'all',rn:1,calTab:'month',calMonth:new Date(),calSel:dkey(),range:'month',setSub:null,dhOpts:false,addMantra:false,rowMenu:null,resetArm:false,ev:null,toast:'',pastResult:''};
 let lastMalaMs=null,malaStart=null,lastTap=0;
@@ -334,7 +334,14 @@ async function initDb(){
 /* ================= haptics ================= */
 let actx=null;
 let nbuf=null;
-function tick(strong){if(!S.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+function bell(strong){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+  const t=actx.currentTime,f0=strong?392:1046.5,dur=strong?3.2:1.1,vol=strong?.32:.16,out=actx.createGain(),lp=actx.createBiquadFilter();
+  lp.type='lowpass';lp.frequency.value=strong?5200:7000;out.gain.value=1;lp.connect(out);out.connect(actx.destination);
+  [[1,1,1],[2.0,.45,.8],[2.76,.32,.62],[5.4,.14,.4],[8.93,.07,.25]].forEach(([r,a,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f0*r*(1+(Math.random()-.5)*.002);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur*d);o.connect(g).connect(lp);o.start(t);o.stop(t+dur*d+.05)});
+  if(strong){const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f0*1.003;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*.5,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(lp);o.start(t);o.stop(t+dur+.05)}
+ }catch(e){}}
+function tick(strong){if(!S.sound)return;if((S.tone||'bell')==='bell'){bell(strong);return}try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
   const t=actx.currentTime,out=actx.createGain();out.gain.value=.9;out.connect(actx.destination);
   if(!nbuf){nbuf=actx.createBuffer(1,actx.sampleRate*.05,actx.sampleRate);const c=nbuf.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,3)}
   const n=actx.createBufferSource(),bp=actx.createBiquadFilter(),ng=actx.createGain();n.buffer=nbuf;bp.type='bandpass';bp.frequency.value=2300+Math.random()*300;bp.Q.value=3.5;
@@ -818,7 +825,7 @@ function goalEditor(m){const mal=m.unit==='mala',cv=c=>c?(mal?Math.round(c/BEADS
 function vSettings(){
   const s=V.setSub;
   if(s==='goals')return `<div class="glass card"><div class="fld"><span class="l">Count meditation-only days in your streak</span><button class="sw ${S.streakDh!==false?'on':''}" data-act="tog" data-v="streakDh"></button></div></div>`+S.mantras.map(m=>`<div class="glass card"><b style="font-size:17px">${esc(m.name)}</b><div class="note" style="margin:2px 0 10px">How much you chant of this mantra each day</div>${goalEditor(m)}</div>`).join('')+`<div class="note">Goals repeat every day. Past days keep the goals they had when you practised.</div>`;
-  if(s==='sound')return `<div class="glass card"><div class="fld"><span class="l">Haptic click</span><button class="sw ${S.haptic?'on':''}" data-act="tog" data-v="haptic"></button></div><div class="fld"><span class="l">Strength</span><select data-act="chg" data-f="hlvl">${[1,2,3,4].map(n=>`<option value="${n}" ${S.hlvl===n?'selected':''}>${HNAME[n]}</option>`).join('')}</select></div><div class="fld"><span class="l">Click sound</span><button class="sw ${S.sound?'on':''}" data-act="tog" data-v="sound"></button></div></div><button class="btn" style="width:100%" data-act="testh">Test haptic</button><div class="note" style="margin-top:12px">Haptics use your phone's vibration motor. Strength sets how firm each bead tap feels. The click sound works on every device.</div>`;
+  if(s==='sound')return `<div class="glass card"><div class="fld"><span class="l">Haptic click</span><button class="sw ${S.haptic?'on':''}" data-act="tog" data-v="haptic"></button></div><div class="fld"><span class="l">Strength</span><select data-act="chg" data-f="hlvl">${[1,2,3,4].map(n=>`<option value="${n}" ${S.hlvl===n?'selected':''}>${HNAME[n]}</option>`).join('')}</select></div><div class="fld"><span class="l">Tap sound</span><button class="sw ${S.sound?'on':''}" data-act="tog" data-v="sound"></button></div><div class="fld"><span class="l">Sound</span><select data-act="chg" data-f="tone"><option value="bell" ${(S.tone||'bell')==='bell'?'selected':''}>Bell</option><option value="click" ${S.tone==='click'?'selected':''}>Wooden click</option></select></div></div><button class="btn" style="width:100%" data-act="testh">Test haptic</button><button class="btn" style="width:100%;margin-top:10px" data-act="testb">Play bell</button><div class="note" style="margin-top:12px">Haptics use your phone's vibration motor. Strength sets how firm each bead tap feels. The bell rings softly on each bead and a deeper bell marks each completed mala.</div>`;
   if(s==='look')return `<div class="glass card"><h3>Accent colour</h3><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0">${Object.keys(ACC).map(a=>`<button data-act="accent" data-v="${a}" aria-label="${a}" style="aspect-ratio:1;border-radius:50%;background:${ACC[a]};border:3px solid ${S.accent===a?'#fff':'transparent'};box-shadow:0 0 14px ${ACC[a]}88;padding:0"></button>`).join('')}</div><div class="note" style="text-transform:capitalize">${S.accent}</div></div>
   <div class="glass card"><div class="fld"><span class="l">Tint the glass with the accent<small class="note" style="display:block">Cards, buttons and borders take on the colour</small></span><button class="sw ${S.tint?'on':''}" data-act="tog" data-v="tint"></button></div></div>
   <div class="glass card"><h3>Preview</h3><div class="bar" style="margin:8px 0 12px"><i style="width:68%"></i></div><div class="row"><button class="btn">Primary</button><button class="btn ghost">Secondary</button></div></div>`;
@@ -941,6 +948,7 @@ document.addEventListener('click',e=>{
      syncToday();save();toast('Goals saved');render();break}
    case'tog':S[v]=!S[v];save();render();break;
    case'testh':haptic(14,false);setTimeout(()=>haptic([40,50,40,50,120],true),500);break;
+   case'testb':{const o=S.sound;S.sound=true;tick(false);setTimeout(()=>{tick(true);S.sound=o},700);break}
    case'accent':S.accent=v;save();render();break;
    case'remtog':S.remind.on=!S.remind.on;if(S.remind.on)ensureNotif();save();render();break;
    case'export':{const j=JSON.stringify(S);const t=$('#bk');t.value=j;t.select();try{navigator.clipboard.writeText(j).then(()=>toast('Backup copied'),()=>toast('Select and copy the text'))}catch(_){toast('Select and copy the text')}break}
@@ -997,6 +1005,7 @@ document.addEventListener('change',e=>{
     if(f==='active'){S.active=t.value;lastMalaMs=null;malaStart=null;save();render()}
     else if(f==='range'){V.range=t.value;render()}
     else if(f==='hlvl'){S.hlvl=+t.value;save();haptic(14,false);render()}
+    else if(f==='tone'){S.tone=t.value;save();tick(false);render()}
     else if(f==='calMonth'&&t.value){const[y,m]=t.value.split('-').map(Number);V.calMonth=new Date(y,m-1,1);render()}
     return}
   if(f==='remtime'){S.remind.time=t.value||'05:30';save();return}
