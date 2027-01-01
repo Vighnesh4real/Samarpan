@@ -42,6 +42,9 @@ button:active,[role=button]:active{scale:.94;transition-duration:.08s}
 .mempty{text-align:center;color:var(--dim);padding:18px;font-size:14px}
 .srow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}.srow div{flex:1}.srow b{display:block;font-size:14.5px}.srow span{font-size:12.5px;color:var(--dim)}
 @media(prefers-reduced-motion:reduce){#mroot .mbg,.mrow.new{animation:none!important}}
+.yr{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:8px 10px;margin-top:6px;border:1px solid transparent;border-radius:14px;background:none;color:var(--txt);text-align:left;font:inherit}
+.yr>b{font:400 24px var(--serif);min-width:62px}.yr>span{flex:1;min-width:0}.yr span b{display:block;font-size:15px}.yr small{color:var(--dim);font-size:13px}.yr i{font-style:normal;color:var(--amber2)}
+.yr.on{border-color:color-mix(in srgb,var(--amber) 55%,transparent);background:color-mix(in srgb,var(--amber) 10%,transparent)}
 </style>
 <style id="otm-theme">
 *:not(svg):not(text):not(tspan){font-family:"Google Sans",-apple-system,system-ui,sans-serif!important;letter-spacing:-.005em}
@@ -434,6 +437,13 @@ const todayChants=m=>(getDay(dkey()).mm||{})[m.id]||0;
 const fmtM=c=>String(Math.floor(c/BEADS+1e-9));
 const effM=m=>m.goalM||(m.goal||0)*30,effY=m=>m.goalY||(m.goal||0)*360;
 function periodTotal(m,prefix){let t=0;for(const k in S.log){if(k.startsWith(prefix)){const mm=S.log[k].mm;if(mm)t+=mm[m.id]||0}}return t}
+// each calendar year is counted on its own; m.beads stays the lifetime total
+const curY=()=>dkey().slice(0,4),yearM=(m,y=curY())=>Math.floor(periodTotal(m,y+'-')/BEADS+1e-9);
+const mTxt=n=>n.toLocaleString()+(n===1?' mala':' malas');
+const years=()=>[...new Set([curY(),...Object.keys(S.log).filter(k=>S.log[k].b>0||S.log[k].d>0||S.log[k].s>0).map(k=>k.slice(0,4))])].sort().reverse();
+function yearKeys(y){ // from the first recorded day when practice began mid-year, up to today or 31 Dec
+  const f=Object.keys(S.log).filter(k=>practiced(S.log[k])).sort()[0],a=y+'-01-01',b=y+'-12-31',t=dkey();return keysBetween(pk(f&&f>a&&f<=b?f:a),pk(b<t?b:t))}
+function bestStreak(keys){let n=0,b=0;keys.forEach(k=>{n=practiced(S.log[k])?n+1:0;if(n>b)b=n});return b}
 const amt=(m,x)=>m.unit==='mala'?fmtM(x):Math.round(x).toLocaleString();
 const goalText=m=>m.unit==='mala'?fmtM(m.goal)+(m.goal===BEADS?' mala':' malas'):m.goal.toLocaleString()+' chants';
 const active=()=>S.mantras.find(m=>m.id===S.active)||S.mantras[0];
@@ -499,7 +509,7 @@ function updateCounter(){
   const m=active(),cur=m.beads%BEADS,d=getDay(dkey()),done=(d.mm&&d.mm[m.id])||0,goal=m.goal||0,mal=m.unit==='mala';
   document.querySelectorAll('.bead').forEach(b=>{const on=+b.dataset.i<cur;b.classList.toggle('on',on);b.setAttribute('fill',on?'url(#lit)':'url(#pearl)')});
   const set=(s,v)=>{const e=$(s);if(e)e.textContent=v};
-  set('#cnt',cur);{const f=goal?Math.min(1,done/goal):0;document.querySelectorAll('#ring .tk').forEach(l=>{const on=+l.dataset.i/72<f;if(l._on!==on){l._on=on;const cc=chkAt(+l.dataset.i/72);l.setAttribute('stroke',on?cc:'rgba(255,255,255,.2)');l.style.filter=on?'drop-shadow(0 0 2px '+cc+')':''}})}set('#totm','Total Malas: '+Math.floor(m.beads/BEADS));
+  set('#cnt',cur);{const f=goal?Math.min(1,done/goal):0;document.querySelectorAll('#ring .tk').forEach(l=>{const on=+l.dataset.i/72<f;if(l._on!==on){l._on=on;const cc=chkAt(+l.dataset.i/72);l.setAttribute('stroke',on?cc:'rgba(255,255,255,.2)');l.style.filter=on?'drop-shadow(0 0 2px '+cc+')':''}})}set('#totm',curY()+' total: '+mTxt(yearM(m)));
   set('#sMalas',Math.floor(done/BEADS));set('#sLast',lastMalaMs?fmtCs(lastMalaMs):'--:--');
   const pct=goal?Math.min(100,Math.round(done/goal*100)):0;
   set('#gtitle',goal?'Daily Goal · '+goalText(m):'Daily Goal · not set');
@@ -561,7 +571,7 @@ const TITLE={sadhana:'Samarpan',mala:'Mala Timer',dhyana:'Dhyana',calendar:'Cale
 const BACK={pick:'home',sadhana:'pick',mala:'sadhana',dhyana:'home',calendar:'home',mantras:'home',insights:'home',settings:'home'};
 const streakEl=()=>`<div class="chip">🔥 ${streak()}</div>`;
 const mantraSelect=()=>`<select class="pill glass" data-f="active" data-act="chg">${S.mantras.map(m=>`<option value="${m.id}" ${m.id===S.active?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`;
-function chipsHTML(){return S.mantras.map(m=>`<button class="glass ${m.id===S.active?'sel':''}" data-act="pick" data-v="${m.id}">${esc(m.name)}<small>${Math.floor(m.beads/BEADS)} malas</small></button>`).join('')}
+function chipsHTML(){return S.mantras.map(m=>`<button class="glass ${m.id===S.active?'sel':''}" data-act="pick" data-v="${m.id}">${esc(m.name)}<small>${mTxt(yearM(m))} in ${curY()}</small></button>`).join('')}
 
 function hdrRight(){const s=V.screen;
   if(s==='sadhana')return streakEl();
@@ -569,7 +579,7 @@ function hdrRight(){const s=V.screen;
   if(s==='dhyana')return`<button class="ib" data-act="dhopts">${svg('dots','i').replace('class="i"','class="i" style="stroke-width:2.4"')}</button>`;
   if(s==='calendar')return`<input class="chip" type="month" value="${V.calMonth.getFullYear()}-${pad(V.calMonth.getMonth()+1)}" data-act="chg" data-f="calMonth" style="color-scheme:dark;width:155px">`;
   if(s==='mantras')return`<button class="ib" data-act="addm" style="font-size:26px;font-weight:300">+</button>`;
-  if(s==='insights')return`<select class="chip" data-act="chg" data-f="range"><option value="month" ${V.range==='month'?'selected':''}>This Month</option><option value="week" ${V.range==='week'?'selected':''}>This Week</option><option value="all" ${V.range==='all'?'selected':''}>All Time</option></select>`;
+  if(s==='insights')return`<select class="chip" data-act="chg" data-f="range"><option value="month" ${V.range==='month'?'selected':''}>This Month</option><option value="week" ${V.range==='week'?'selected':''}>This Week</option>${years().map(y=>`<option value="${y}" ${V.range===y?'selected':''}>${y}</option>`).join('')}<option value="all" ${V.range==='all'?'selected':''}>All Time</option></select>`;
   return'<span></span>'}
 
 function last7(fn){const o=[],d=new Date();d.setDate(d.getDate()-6);for(let i=0;i<7;i++){o.push(fn(getDay(dkey(d))));d.setDate(d.getDate()+1)}return o}
@@ -820,7 +830,7 @@ function cTithi(){
 /* ---- mantras ---- */
 function vMantras(){
   let h=V.addMantra?`<div class="glass card"><input class="t" id="newm" placeholder="Mantra name"><div style="display:flex;gap:8px;margin-top:8px"><input class="t" id="newg" type="number" inputmode="decimal" min="0" step="any" value="1" style="flex:1 1 80px;min-width:0"><select class="t" id="newu" style="flex:1 1 110px"><option value="mala">Malas / day</option><option value="chant">Chants / day</option></select></div><button class="btn" data-act="addok" style="width:100%;margin-top:10px">Add mantra</button></div>`:'';
-  h+=S.mantras.map((m,i)=>{const open=V.rowMenu===m.id;return `<div class="glass mrow ${m.id===S.active?'sel':''}" style="flex-wrap:wrap;--c:${CHK[i%7]}" data-act="pickgo" data-v="${m.id}">${mIcon(i)}<div class="n"><b>${esc(m.name)}</b><span>${Math.floor(m.beads/BEADS)} malas total · ${todayChants(m).toLocaleString()} chants today</span><span style="display:block">${m.goal?'Goal '+goalText(m)+' a day':'No daily goal'}</span></div><span class="dots" data-act="rowm" data-v="${m.id}">•••</span>
+  h+=S.mantras.map((m,i)=>{const open=V.rowMenu===m.id;return `<div class="glass mrow ${m.id===S.active?'sel':''}" style="flex-wrap:wrap;--c:${CHK[i%7]}" data-act="pickgo" data-v="${m.id}">${mIcon(i)}<div class="n"><b>${esc(m.name)}</b><span>${mTxt(yearM(m))} in ${curY()} · ${Math.floor(m.beads/BEADS).toLocaleString()} all time</span><span style="display:block">${todayChants(m).toLocaleString()} chants today</span><span style="display:block">${m.goal?'Goal '+goalText(m)+' a day':'No daily goal'}</span></div><span class="dots" data-act="rowm" data-v="${m.id}">•••</span>
     ${open?`<div style="flex:1 0 100%;display:flex;gap:8px" data-stop="1"><input class="t" id="rn_${m.id}" value="${esc(m.name)}"><button class="btn" style="padding:10px 14px" data-act="ren" data-v="${m.id}">Save</button><button class="btn ghost" style="padding:10px 14px" data-act="del" data-v="${m.id}">${V.resetArm===m.id?'Sure?':'Delete'}</button></div>`:''}
     ${open?`<div style="flex:1 0 100%;border-top:1px solid rgba(var(--tint),.14);padding-top:12px;margin-top:2px" data-stop="1"><div class="note" style="margin-bottom:8px">Daily goal for this mantra</div>${goalEditor(m)}</div>`:''}
     ${open?`<div style="flex:1 0 100%;border-top:1px solid rgba(var(--tint),.14);padding-top:12px;margin-top:2px" data-stop="1"><div class="note" style="margin-bottom:8px">Add counts manually</div><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="t" id="am_n_${m.id}" type="number" inputmode="numeric" step="1" placeholder="Amount" style="flex:1 1 90px;min-width:0"><select class="t" id="am_u_${m.id}" style="flex:1 1 100px"><option value="mala">Malas</option><option value="chant">Chants</option></select><input class="t" id="am_d_${m.id}" type="date" value="${dkey()}" max="${dkey()}" style="flex:1 1 100%;color-scheme:dark"><button class="btn" style="flex:1 1 100%;padding:12px" data-act="manual" data-v="${m.id}">Add to this day</button></div><div class="note" style="margin-top:6px">Use a negative number to correct a mistake.</div></div>`:''}</div>`}).join('');
@@ -833,7 +843,7 @@ function rudCard(){const m=active();return `<div class="glass card sm"><div styl
   <button class="btn" style="width:100%" data-act="rud">Mark ${V.rn} ${V.rn===1?'mala':'malas'} completed</button></div>`}
 function vPick(){
   return S.mantras.map((m,i)=>{const c=todayChants(m),t=m.goal?Math.round(m.goal):0,pc=t?Math.min(100,Math.round(c/t*100)):0;
-   return `<button class="tile row g0 ${m.id===S.active?'sel':''}" style="--c:${CHK[i%7]}" data-act="pickgo" data-v="${m.id}">${mIcon(i)}<div style="flex:1;min-width:0"><b style="font:400 20px var(--serif)">${esc(m.name)}</b><span class="sb">${Math.floor(m.beads/BEADS)} malas total · ${c.toLocaleString()} chants today${t?' · '+pc+'%':''}</span></div><span class="go inl">›</span></button>`}).join('')+`<div class="note" style="text-align:center;margin-top:14px"><span data-act="go" data-v="mantras" style="color:var(--amber2)">Add or edit mantras →</span></div>`}
+   return `<button class="tile row g0 ${m.id===S.active?'sel':''}" style="--c:${CHK[i%7]}" data-act="pickgo" data-v="${m.id}">${mIcon(i)}<div style="flex:1;min-width:0"><b style="font:400 20px var(--serif)">${esc(m.name)}</b><span class="sb">${mTxt(yearM(m))} in ${curY()} · ${c.toLocaleString()} chants today${t?' · '+pc+'%':''}</span></div><span class="go inl">›</span></button>`}).join('')+`<div class="note" style="text-align:center;margin-top:14px"><span data-act="go" data-v="mantras" style="color:var(--amber2)">Add or edit mantras →</span></div>`}
 const malaTxt=e=>e.n%1?Math.round(e.n*BEADS)+' chants':e.n+(e.n===1?' mala':' malas');
 function dayTrack(k){
   const d=getDay(k),mm=d.mm||{},ents=S.mlog.filter(e=>e.k===k).sort((a,b)=>a.t-b.t),t={V:0,U:0,M:0};ents.forEach(e=>t[e.ty]+=e.n*BEADS);
@@ -843,28 +853,31 @@ function dayTrack(k){
   <div style="display:flex;gap:8px;margin:8px 0 2px">${TYPES.map(x=>`<div class="glass sm" style="flex:1;text-align:center;padding:8px 2px"><b>${x[0]}</b> <span class="note">${x[1]}</span><div style="font:700 17px var(--sans)">${Math.floor(t[x[0]]/BEADS)}</div><span class="note">malas</span></div>`).join('')}</div>
   ${ents.map(e=>`<div style="padding:10px 0;border-top:1px solid rgba(var(--tint),.14)"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>${malaTxt(e)}</b> · ${esc((S.mantras.find(m=>m.id===e.m)||{name:'Deleted mantra'}).name)}</span><span class="note">${new Date(e.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span></div>
    <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span class="note" style="flex:1">${SRC[e.src]||e.src}</span>${TYPES.map(x=>`<button class="ty sm glass ${e.ty===x[0]?'on':''}" data-act="retag" data-v="${e.id}|${x[0]}"><b>${x[0]}</b></button>`).join('')}<button class="ty sm glass" data-act="delm" data-v="${e.id}" aria-label="Remove">${V.resetArm==='d'+e.id?'Sure?':'✕'}</button></div></div>`).join('')}</div>`}
-function monthTrack(keys){
+function monthTrack(keys,title='month'){
   const set=new Set(keys),t={V:0,U:0,M:0};S.mlog.forEach(e=>{if(set.has(e.k))t[e.ty]+=e.n*BEADS});
   const per=S.mantras.map(m=>[m,keys.reduce((a,k)=>a+((S.log[k]&&S.log[k].mm&&S.log[k].mm[m.id])||0),0)]).filter(x=>x[1]>0);
   const tot=per.reduce((a,x)=>a+x[1],0);if(!tot)return '';
   const pc=c=>Math.round(c/tot*100),typed=t.V+t.U+t.M,shade={V:'var(--amber)',U:'color-mix(in srgb,var(--amber) 60%,#fff)',M:'color-mix(in srgb,var(--amber) 30%,#fff)'};
-  return `<div class="glass card sm"><h3>Mantra tracking · month</h3>${per.map(x=>`<div class="fld" style="padding:8px 2px"><span class="l">${esc(x[0].name)}</span><b>${Math.floor(x[1]/BEADS)} malas</b><span class="note" style="min-width:76px;text-align:right">${Math.round(x[1]).toLocaleString()} chants</span></div>`).join('')}
+  return `<div class="glass card sm"><h3>Mantra tracking · ${title}</h3>${per.map(x=>`<div class="fld" style="padding:8px 2px"><span class="l">${esc(x[0].name)}</span><b>${Math.floor(x[1]/BEADS)} malas</b><span class="note" style="min-width:76px;text-align:right">${Math.round(x[1]).toLocaleString()} chants</span></div>`).join('')}
   <div style="display:flex;height:12px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.1);margin-top:10px">${TYPES.map(x=>`<i style="width:${pc(t[x[0]])}%;background:${shade[x[0]]}"></i>`).join('')}</div>
   <div style="margin-top:8px">${TYPES.map(x=>`<div class="fld" style="padding:6px 2px"><span class="l"><b>${x[0]}</b> ${x[1]}</span><b>${pc(t[x[0]])}%</b></div>`).join('')}<div class="fld" style="padding:6px 2px"><span class="l">Not tagged</span><b>${pc(Math.max(0,tot-typed))}%</b></div></div></div>`}
 
 /* ---- insights ---- */
 function vInsights(){
-  const now=new Date(),all=Object.keys(S.log).sort();let keys,bars,labels;
+  const now=new Date(),all=Object.keys(S.log).sort();let keys,bars,labels;const isY=/^\d{4}$/.test(V.range);
   if(V.range==='week'){keys=keysBetween(monday(),new Date(monday().getTime()+6*864e5));bars=keys.map(k=>[k,getDay(k).b,status(k)==='c'?1:0]);labels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']}
   else if(V.range==='month'){const n=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();keys=keysBetween(new Date(now.getFullYear(),now.getMonth(),1),new Date(now.getFullYear(),now.getMonth(),n));bars=keys.map(k=>[k,getDay(k).b,status(k)==='c'?1:0]);labels=[1,5,10,15,20,25,n]}
+  else if(isY){keys=yearKeys(V.range);bars=[];labels=[];for(let i=0;i<12;i++){const p=V.range+'-'+pad(i+1);bars.push([p,all.filter(k=>k.startsWith(p)).reduce((a,k)=>a+S.log[k].b,0),0]);labels.push('JFMAMJJASOND'[i])}}
   else{keys=all.length?keysBetween(pk(all[0]),now):[];bars=[];labels=[];for(let i=11;i>=0;i--){const m=new Date(now.getFullYear(),now.getMonth()-i,1),p=m.getFullYear()+'-'+pad(m.getMonth()+1);const b=all.filter(k=>k.startsWith(p)).reduce((a,k)=>a+S.log[k].b,0);bars.push([p,b,0]);labels.push(m.toLocaleString('en',{month:'short'}))}}
   const sm=summary(keys),mx=Math.max(1,...bars.map(b=>b[1]));
   const today=dkey();
-  const bh=bars.map((b,ix)=>{const met=b[2]===1;return `<i style="height:${Math.max(3,b[1]/mx*100)}%;background:${b[1]>0?chkAt(ix/bars.length):'rgba(255,255,255,.14)'};opacity:${b[1]>0&&!(met||V.range==='all')?.6:1}"></i>`}).join('');
+  const bh=bars.map((b,ix)=>{const met=b[2]===1;return `<i style="height:${Math.max(3,b[1]/mx*100)}%;background:${b[1]>0?chkAt(ix/bars.length):'rgba(255,255,255,.14)'};opacity:${b[1]>0&&!(met||isY||V.range==='all')?.6:1}"></i>`}).join('');
   const lab=V.range==='month'?labels.map(l=>`<span>${l}</span>`).join(''):labels.map(l=>`<span>${l}</span>`).join('');
   return `<div class="row" style="gap:10px"><div class="glass card stat" style="margin:0">${svg('dots').replace('class="i"','class="i" style="color:var(--amber2)"')}<b>${sm.malas}</b><span>Total Malas</span></div><div class="glass card stat" style="margin:0">${svg('bead').replace('class="i"','class="i" style="color:var(--amber2)"')}<b>${sm.b}</b><span>Total Chants</span></div><div class="glass card stat" style="margin:0">${svg('clock').replace('class="i"','class="i" style="color:var(--amber2)"')}<b style="font-size:17px;padding-top:4px">${fmtHMS(sm.t)}</b><span>Total Time</span></div></div>
-  <div class="glass card"><h3>Practice Trend</h3><div class="trend">${bh}</div><div class="axis">${lab}</div></div>
+  <div class="glass card sm"><h3>Year by year</h3>${years().map(y=>{const ks=yearKeys(y),q=summary(ks),on=V.range===y;return `<button class="yr ${on?'on':''}" data-act="year" data-v="${y}" aria-pressed="${on}"><b>${y}</b><span><b>${mTxt(q.malas)}</b><small>${fmtDur(q.t)} · best streak ${bestStreak(ks)} ${bestStreak(ks)===1?'day':'days'}</small></span><i>${on?'✓':'›'}</i></button>`}).join('')}</div>
+  <div class="glass card"><h3>Practice Trend${isY?' · '+V.range:''}</h3><div class="trend">${bh}</div><div class="axis">${lab}</div></div>
   <div class="glass card"><h3>Consistency</h3>${sumBody({...sm,malas:sm.malas,t:sm.t}).replace(/<div class="legend" style="text-align:right[\s\S]*$/,'</div>')}</div>
+  ${isY?monthTrack(keys,V.range):''}
   <div class="note">Malas = chants ÷ 108. Time = japa time + meditation. Consistency = days the daily goal was met ÷ days elapsed.</div>`}
 
 /* ---- settings ---- */
@@ -883,7 +896,7 @@ function vSettings(){
   if(s==='backup')return (V.pendingImport?`<div class="glass card"><h3>Restore this file?</h3><div class="note" style="margin-bottom:10px">${V.pendingImport.mantras.length} mantras and ${Object.keys(V.pendingImport.log).length} days. This replaces your current practice data.</div><div class="row"><button class="btn ghost" data-act="ximpno">Cancel</button><button class="btn" data-act="ximpok">Restore</button></div></div>`:'')+`<div class="glass card"><h3>Backup &amp; Sync</h3><div class="note" style="margin-bottom:10px">${synced?'Synced to your account.':'Saved on this device. Copy a backup to move your practice to another phone.'}</div><div class="row" style="margin-bottom:10px"><button class="btn" data-act="xexport">Export progress (Excel)</button><button class="btn ghost" data-act="ximport">Import file</button></div><input type="file" id="xfile" accept=".xlsx" hidden><button class="btn ghost" style="width:100%" data-act="export">Copy backup</button><textarea class="t" id="bk" placeholder="Paste a backup here to restore" style="margin-top:10px"></textarea><button class="btn ghost" style="width:100%;margin-top:10px" data-act="import">Restore from pasted backup</button></div>
    <div class="glass card"><h3>Add Past Sadhana</h3><div class="note" style="margin-bottom:10px">Type your past practice, one line per entry. Format:<br><code style="color:var(--amber2);font-size:13px">Mantra Name &nbsp; Amount &nbsp; malas/chants &nbsp; Date</code><br>Examples:<br><code style="color:var(--dim);font-size:13px">Om Namah Shivaya 10 malas 2024-11-15<br>Gayatri Mantra 500 chants 2024-12-01<br>Hanuman Chalisa 3 malas yesterday</code></div><textarea class="t" id="pastSad" rows="6" placeholder="Om Namah Shivaya 10 malas 2024-11-15" style="font-size:13px;line-height:1.6"></textarea><button class="btn" style="width:100%;margin-top:10px" data-act="pastimport">Add to my practice</button>${V.pastResult?`<div class="note" style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(var(--tint),.08)">${V.pastResult}</div>`:''}</div>
    <div class="glass card"><button class="btn ghost" style="width:100%" data-act="wipe">${V.resetArm==='wipe'?'Tap again to erase everything':'Erase all data'}</button></div>`;
-  if(s==='about')return `<div class="glass card"><div style="text-align:center;padding:10px 0 4px"><div class="mi big" style="--c:#ff9a1f">${svg('lotus')}</div><h3 style="font:400 26px var(--serif);margin:12px 0 2px;color:#f3e6cf">Samarpan</h3><div class="note">Version 3.0</div></div><div class="note" style="text-align:center;line-height:1.6;margin-top:6px">A private japa, mala and meditation tracker. 108 beads per mala. All totals are derived from your counts.</div></div>`;
+  if(s==='about')return `<div class="glass card"><div style="text-align:center;padding:10px 0 4px"><div class="mi big" style="--c:#ff9a1f">${svg('lotus')}</div><h3 style="font:400 26px var(--serif);margin:12px 0 2px;color:#f3e6cf">Samarpan</h3><div class="note">Version 3.1</div></div><div class="note" style="text-align:center;line-height:1.6;margin-top:6px">A private japa, mala and meditation tracker. 108 beads per mala. All totals are derived from your counts.</div></div>`;
   return `<button class="set glass" data-act="sub" data-v="goals">${svg('target')}<span class="l">Practice Goals<small>Daily goal for each mantra</small></span><span class="ch">›</span></button>
   <div class="set glass" style="flex-wrap:wrap">${svg('bell')}<span class="l">Reminders<small>A notification at this time every day</small></span><button class="sw ${S.remind.on?'on':''}" data-act="remtog"></button>${S.remind.on?`<div style="flex:1 0 100%;display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--dim)">Remind me after<input type="time" data-f="remtime" value="${S.remind.time}" style="background:transparent;border:0;color:var(--txt);font:600 15px var(--sans);color-scheme:dark;outline:0;-webkit-user-select:text"></div>`:''}</div>
   <button class="set glass" data-act="sub" data-v="sound">${svg('sound')}<span class="l">Sound &amp; Vibration</span><span class="ch">›</span></button>
@@ -952,6 +965,7 @@ document.addEventListener('click',e=>{
    case'tithigo':V.calSel=v;V.calTab='day';render();break;
    case'logday':V.logDay=!V.logDay;render();break;
    case'hlogtoggle':V.hlog=!V.hlog;render();break;
+   case'year':V.range=V.range===v?'month':v;render();break;
    case'prowtog':V.prowOpen=!V.prowOpen;render();break;
    case'hlogsave':{const k=$('#hld').value;V.hld=k;V.hlog=false;if(!addPast(k,$('#hlm').value,Math.round(parseFloat($('#hln').value)*BEADS)))V.hlog=true,render();break}
    case'logsave':{const mid=$('#ldm').value,n=Math.round(parseFloat($('#ldn').value)*BEADS),m=S.mantras.find(x=>x.id===mid);if(!m||!(n>0)){toast('Enter the number of malas');break}
@@ -1044,9 +1058,9 @@ document.addEventListener('click',e=>{
      V.resetArm=false;S=DEF();MS.laps=[];MS.acc=0;MS.run=false;MS.mid=null;MS.lapAcc=0;MS.counted=0;msSave();save();go('home');break;
   }});
 async function xExport(){try{const wb=new ExcelJS.Workbook(),ks=Object.keys(S.log).sort();
-  const p=wb.addWorksheet('Progress');p.addRow(['Date','Tithi',...S.mantras.map(m=>m.name+' (chants)'),'Total chants','Malas','Meditation min']).font={bold:true};
-  ks.forEach(k=>{const d=S.log[k];p.addRow([k,tithi(k).name,...S.mantras.map(m=>(d.mm||{})[m.id]||0),d.b||0,Math.floor((d.b||0)/BEADS),Math.round((d.d||0)/60)])});p.columns.forEach(c=>c.width=16);
-  const m=wb.addWorksheet('Mantras');m.addRow(['Mantra','Total chants','Total malas','Daily goal']).font={bold:true};S.mantras.forEach(x=>m.addRow([x.name,x.beads,Math.floor(x.beads/BEADS),goalText(x)]));
+  const ys=years();ys.forEach(y=>{const p=wb.addWorksheet('Progress '+y);p.addRow(['Date','Tithi',...S.mantras.map(m=>m.name+' (chants)'),'Total chants','Malas','Meditation min']).font={bold:true};
+    ks.filter(k=>k.startsWith(y+'-')).forEach(k=>{const d=S.log[k];p.addRow([k,tithi(k).name,...S.mantras.map(m=>(d.mm||{})[m.id]||0),d.b||0,Math.floor((d.b||0)/BEADS),Math.round((d.d||0)/60)])});p.columns.forEach(c=>c.width=16)});
+  const m=wb.addWorksheet('Mantras');m.addRow(['Mantra',...ys.map(y=>y+' malas'),'All-time chants','All-time malas','Daily goal']).font={bold:true};S.mantras.forEach(x=>m.addRow([x.name,...ys.map(y=>yearM(x,y)),x.beads,Math.floor(x.beads/BEADS),goalText(x)]));m.columns.forEach(c=>c.width=18);
   const b=wb.addWorksheet('Backup');b.addRow(['Part','Data (do not edit)']);(JSON.stringify(S).match(/[\s\S]{1,30000}/g)||[]).forEach((c,i)=>b.addRow([i,c]));
   const data=new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),filename='samarpan-'+dkey()+'.xlsx';
   const dl=window.claude&&await window.claude.use('downloads');if(dl)await dl.save({filename,data});else if(parent!==window&&parent.otmSave)await parent.otmSave(filename,data);else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}toast('Progress exported')}catch(e){toast('Export did not complete')}}
